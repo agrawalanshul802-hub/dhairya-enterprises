@@ -43,6 +43,7 @@ export const I18N = {
     addToCart: 'Add to cart',
     enquireWa: 'Enquire on WhatsApp',
     priceOnEnquiry: 'Price on enquiry',
+    storeHours: 'Store Hours: Mon–Sat · 10:30 AM – 8:30 PM (Sunday Closed)',
     toggleText: 'हिन्दी'
   },
   hi: {
@@ -89,6 +90,7 @@ export const I18N = {
     addToCart: 'कार्ट में जोड़ें',
     enquireWa: 'WhatsApp पर पूछें',
     priceOnEnquiry: 'रेट पूछताछ पर',
+    storeHours: 'दुकान का समय: सोम–शनि · सुबह 10:30 – रात 8:30 (रविवार बंद)',
     toggleText: 'English'
   }
 };

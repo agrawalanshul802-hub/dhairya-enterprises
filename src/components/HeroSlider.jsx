@@ -163,6 +163,7 @@ export default function HeroSlider() {
               type="button"
               className={`s-dot${idx === currentSlide ? ' active' : ''}`}
               aria-label={`Slide ${idx + 1}`}
+              aria-pressed={idx === currentSlide}
               onClick={() => handleDotClick(idx)}
             />
           ))}

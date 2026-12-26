@@ -15,6 +15,9 @@ export default function Footer() {
             <span className="devanagari">धैर्य एंटरप्राइजेज</span> · Wholesaler &amp; Retailer
           </p>
           <p id="footerAddress">{settings.address}</p>
+          <p className="footer-hours" id="footerHours">
+            {t('storeHours')}
+          </p>
           <p>
             Email:{' '}
             <a id="footerEmail" href={`mailto:${settings.email}`}>

@@ -98,34 +98,26 @@ export default function QuickViewModal() {
             type="button"
             className="close-btn modal-close"
             id="closeModal"
-            aria-label="Close"
+            aria-label="Close quick view"
             onClick={closeAllOverlays}
           >
             &times;
           </button>
 
-          <div className="modal-media" style={{ flexDirection: 'column', gap: '12px' }}>
+          <div className="modal-media">
             <img id="modalImg" src={mainPhoto} alt={item.name} />
             {gallery.length > 1 && (
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div className="qv-thumbs">
                 {gallery.map((src, idx) => (
                   <button
                     key={`${src.slice(0, 24)}-${idx}`}
                     type="button"
+                    className={`qv-thumb-btn${idx === activePhotoIdx ? ' active' : ''}`}
                     aria-label={`View photo ${idx + 1}`}
+                    aria-pressed={idx === activePhotoIdx}
                     onClick={() => setActivePhotoIdx(idx)}
-                    style={{
-                      padding: 0,
-                      width: '52px',
-                      height: '52px',
-                      borderRadius: '6px',
-                      overflow: 'hidden',
-                      border: idx === activePhotoIdx ? '2px solid var(--pink)' : '1px solid var(--border)',
-                      background: '#fff',
-                      cursor: 'pointer'
-                    }}
                   >
-                    <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={src} alt="" />
                   </button>
                 ))}
               </div>
@@ -161,6 +153,7 @@ export default function QuickViewModal() {
                       key={v.label}
                       type="button"
                       className={`variant-btn${idx === selectedIdx ? ' active' : ''}`}
+                      aria-pressed={idx === selectedIdx}
                       onClick={() => setSelectedIdx(idx)}
                     >
                       {v.label}
@@ -199,6 +192,7 @@ export default function QuickViewModal() {
               <button
                 type="button"
                 className="btn btn-outline-dark btn-block"
+                aria-pressed={isSaved}
                 onClick={() => toggleWishlist(item.id)}
               >
                 {isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}

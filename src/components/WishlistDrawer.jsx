@@ -23,6 +23,7 @@ export default function WishlistDrawer() {
         id="wishDrawer"
         aria-label="Wishlist"
         aria-hidden={!wishOpen}
+        inert={!wishOpen}
       >
         <div className="drawer-head">
           <h2>{t('savedItems')}</h2>
@@ -30,7 +31,7 @@ export default function WishlistDrawer() {
             className="close-btn"
             type="button"
             id="closeWish"
-            aria-label="Close"
+            aria-label="Close wishlist"
             onClick={closeAllOverlays}
           >
             &times;
@@ -56,12 +57,11 @@ export default function WishlistDrawer() {
                     <div className="drawer-item-meta">
                       {priceText} &middot; {item.category}
                     </div>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <div className="wish-item-actions">
                       {item.price && item.inStock ? (
                         <button
                           type="button"
-                          className="btn btn-pink"
-                          style={{ padding: '6px 10px', fontSize: '12px' }}
+                          className="btn btn-pink wish-action-btn"
                           onClick={() => addToCart(item.id)}
                         >
                           {t('addToCart')}
@@ -69,8 +69,7 @@ export default function WishlistDrawer() {
                       ) : (
                         <button
                           type="button"
-                          className="btn btn-outline-dark"
-                          style={{ padding: '6px 10px', fontSize: '12px' }}
+                          className="btn btn-outline-dark wish-action-btn"
                           onClick={() => enquireItem(item.id)}
                         >
                           Enquire

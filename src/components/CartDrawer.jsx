@@ -100,6 +100,7 @@ export default function CartDrawer() {
         id="cartDrawer"
         aria-label="Shopping bag"
         aria-hidden={!cartOpen}
+        inert={!cartOpen}
       >
         <div className="drawer-head">
           <h2>{t('yourCart')}</h2>
@@ -107,7 +108,7 @@ export default function CartDrawer() {
             className="close-btn"
             type="button"
             id="closeCart"
-            aria-label="Close"
+            aria-label="Close bag"
             onClick={closeAllOverlays}
           >
             &times;
@@ -184,6 +185,7 @@ export default function CartDrawer() {
             <input
               id="who"
               type="text"
+              aria-label="Your name"
               placeholder="Your Name *"
               value={who}
               onChange={e => setWho(e.target.value)}
@@ -192,6 +194,7 @@ export default function CartDrawer() {
               id="cphone"
               type="tel"
               inputMode="numeric"
+              aria-label="WhatsApp number (10 digits)"
               required
               placeholder="WhatsApp Number (10 digits) *"
               value={cphone}
@@ -200,6 +203,7 @@ export default function CartDrawer() {
             <textarea
               id="addr"
               rows={2}
+              aria-label="Delivery address and pincode"
               placeholder="Delivery Address & Pincode *"
               value={addr}
               onChange={e => setAddr(e.target.value)}

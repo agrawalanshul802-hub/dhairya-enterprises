@@ -39,26 +39,30 @@ export default function ProductCard({ item }) {
 
   return (
     <article className="product-card">
-      <div className="product-media" onClick={() => openQuickView(item.id)}>
+      <div className="product-media">
         {!item.inStock && <span className="stock-badge">Out of stock</span>}
-        <GlareHover
-          width="100%"
-          height="100%"
-          glareColor="#ffffff"
-          glareOpacity={0.1}
-          borderRadius="6px"
-          background="transparent"
+        <button
+          type="button"
+          className="product-media-btn"
+          aria-label={`View ${item.name}`}
+          onClick={() => openQuickView(item.id)}
         >
-          <img src={getImgSrc(item)} alt={item.name} loading="lazy" />
-        </GlareHover>
+          <GlareHover
+            width="100%"
+            height="100%"
+            glareColor="#ffffff"
+            glareOpacity={0.1}
+            borderRadius="6px"
+            background="transparent"
+          >
+            <img src={getImgSrc(item)} alt={item.name} loading="lazy" />
+          </GlareHover>
+        </button>
         <button
           type="button"
           className={`wish-btn${isSaved ? ' saved' : ''}`}
           aria-label={isSaved ? 'Remove from wishlist' : 'Add to wishlist'}
-          onClick={e => {
-            e.stopPropagation();
-            toggleWishlist(item.id);
-          }}
+          onClick={() => toggleWishlist(item.id)}
         >
           {isSaved ? (
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -73,8 +77,14 @@ export default function ProductCard({ item }) {
       </div>
       <div className="product-body">
         <span className="product-brand">{meta.label}</span>
-        <h3 className="product-title" onClick={() => openQuickView(item.id)}>
-          {item.name}
+        <h3 className="product-title">
+          <button
+            type="button"
+            className="product-title-btn"
+            onClick={() => openQuickView(item.id)}
+          >
+            {item.name}
+          </button>
         </h3>
         <span className="product-cat-line">{item.category}</span>
         <div className="price-row">{priceNode}</div>

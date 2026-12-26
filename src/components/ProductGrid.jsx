@@ -13,6 +13,7 @@ const SORT_OPTIONS = [
 export default function ProductGrid() {
   const {
     products,
+    productsLoading,
     activeSection,
     activeCat,
     onlyPriced,
@@ -154,8 +155,31 @@ export default function ProductGrid() {
           </div>
         </div>
 
-        <div className="product-grid" id="list">
-          {filteredProducts.length > 0 ? (
+        <div
+          className="product-grid"
+          id="list"
+          aria-busy={productsLoading && products.length === 0 ? 'true' : undefined}
+          aria-label={productsLoading && products.length === 0 ? 'Loading products' : undefined}
+        >
+          {productsLoading && products.length === 0 ? (
+            Array.from({ length: 8 }, (_, idx) => (
+              <div
+                className="skeleton-card"
+                key={`skel-${idx}`}
+                aria-busy="true"
+                aria-label="Loading product"
+              >
+                <div className="skeleton-media skeleton-block" />
+                <div className="skeleton-body">
+                  <div className="skeleton-line skeleton-line-sm skeleton-block" />
+                  <div className="skeleton-line skeleton-line-lg skeleton-block" />
+                  <div className="skeleton-line skeleton-line-md skeleton-block" />
+                  <div className="skeleton-line skeleton-line-price skeleton-block" />
+                  <div className="skeleton-btn skeleton-block" />
+                </div>
+              </div>
+            ))
+          ) : filteredProducts.length > 0 ? (
             filteredProducts.map(item => <ProductCard key={item.id} item={item} />)
           ) : products.length === 0 ? (
             <div className="empty-state">

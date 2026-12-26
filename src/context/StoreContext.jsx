@@ -40,6 +40,9 @@ function clearOwnerHash() {
 
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState(() => loadProducts());
+  const [productsLoading, setProductsLoading] = useState(
+    () => isSupabaseEnabled() && loadProducts().length === 0
+  );
   const [settings, setSettings] = useState(() => loadSettings());
   const [leads, setLeads] = useState(() => loadLeads());
   const [cart, setCart] = useState(() => loadCart());
@@ -106,17 +109,21 @@ export function StoreProvider({ children }) {
 
     let active = true;
     const refreshRemote = () => {
-      fetchPublicCatalog(loadSettings()).then(remote => {
-        if (!active || !remote) return;
-        if (Array.isArray(remote.products)) {
-          setProducts(remote.products);
-          saveProducts(remote.products);
-        }
-        if (remote.settings) {
-          setSettings(remote.settings);
-          saveSettings(remote.settings);
-        }
-      });
+      return fetchPublicCatalog(loadSettings())
+        .then(remote => {
+          if (!active || !remote) return;
+          if (Array.isArray(remote.products)) {
+            setProducts(remote.products);
+            saveProducts(remote.products);
+          }
+          if (remote.settings) {
+            setSettings(remote.settings);
+            saveSettings(remote.settings);
+          }
+        })
+        .finally(() => {
+          if (active) setProductsLoading(false);
+        });
     };
 
     refreshRemote();
@@ -504,6 +511,7 @@ export function StoreProvider({ children }) {
   const value = useMemo(
     () => ({
       products,
+      productsLoading,
       settings,
       leads,
       cart,
@@ -562,6 +570,7 @@ export function StoreProvider({ children }) {
     }),
     [
       products,
+      productsLoading,
       settings,
       leads,
       cart,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, SECTION_LABELS } from './data/catalog.js';
 import { IMG } from './data/images.js';
 import {
@@ -13,6 +14,7 @@ import {
   fetchPublicCatalog,
   getSupabaseClient,
   getSupabaseSession,
+  isSupabaseEnabled,
   saveSettingsSupabase,
   signInOwnerSupabase,
   signOutOwnerSupabase,
@@ -46,6 +48,9 @@ const EMPTY_FORM = {
 
 export default function OwnerApp() {
   const [products, setProducts] = useState(() => loadProducts());
+  const [loadingCatalog, setLoadingCatalog] = useState(
+    () => isSupabaseEnabled() && loadProducts().length === 0
+  );
   const [settings, setSettings] = useState(() => loadSettings());
   const [remoteLeads, setRemoteLeads] = useState([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
@@ -101,11 +106,15 @@ export default function OwnerApp() {
         if (active) setCheckingSession(false);
       });
 
-    fetchPublicCatalog(loadSettings()).then(remote => {
-      if (!active || !remote) return;
-      if (Array.isArray(remote.products)) setProducts(remote.products);
-      if (remote.settings) setSettings(remote.settings);
-    });
+    fetchPublicCatalog(loadSettings())
+      .then(remote => {
+        if (!active || !remote) return;
+        if (Array.isArray(remote.products)) setProducts(remote.products);
+        if (remote.settings) setSettings(remote.settings);
+      })
+      .finally(() => {
+        if (active) setLoadingCatalog(false);
+      });
 
     const client = getSupabaseClient();
     const { data: sub } = client
@@ -402,10 +411,22 @@ export default function OwnerApp() {
   if (checkingSession) {
     return (
       <div className="adm-login-page">
-        <div className="adm-login-card" style={{ textAlign: 'center' }}>
-          <p style={{ margin: 0, color: 'var(--adm-muted)', fontWeight: 600 }}>
-            Loading Owner Dashboard...
-          </p>
+        <div className="adm-login-card">
+          <div className="adm-login-head">
+            <div className="adm-login-brand">
+              <img src="/logo-de.jpg" alt="" aria-hidden="true" />
+              <div>
+                <h1>Dhairya Enterprises</h1>
+                <p>Owner Login</p>
+              </div>
+            </div>
+            <ThemeToggle />
+          </div>
+          <div className="adm-skeleton-card" aria-busy="true" aria-label="Checking session">
+            <span className="skeleton-block adm-skeleton-field" />
+            <span className="skeleton-block adm-skeleton-field" />
+            <span className="skeleton-block adm-skeleton-btn" />
+          </div>
         </div>
       </div>
     );
@@ -416,12 +437,15 @@ export default function OwnerApp() {
     return (
       <div className="adm-login-page">
         <div className="adm-login-card">
-          <div className="adm-login-brand">
-            <img src="/logo-de.jpg" alt="" />
-            <div>
-              <h1>Dhairya Enterprises</h1>
-              <p>Owner Login</p>
+          <div className="adm-login-head">
+            <div className="adm-login-brand">
+              <img src="/logo-de.jpg" alt="" aria-hidden="true" />
+              <div>
+                <h1>Dhairya Enterprises</h1>
+                <p>Owner Login</p>
+              </div>
             </div>
+            <ThemeToggle />
           </div>
 
           <form onSubmit={handleSignIn}>
@@ -431,6 +455,7 @@ export default function OwnerApp() {
                 id="admEmail"
                 type="email"
                 placeholder="dhairyauniform@gmail.com"
+                aria-label="Owner email"
                 value={authEmail}
                 onChange={e => setAuthEmail(e.target.value)}
                 autoComplete="email"
@@ -444,16 +469,22 @@ export default function OwnerApp() {
                 id="admPass"
                 type="password"
                 placeholder="Enter password"
+                aria-label="Owner password"
                 value={authPassword}
                 onChange={e => setAuthPassword(e.target.value)}
                 autoComplete="current-password"
                 required
               />
             </label>
-            <button type="submit" className="adm-btn adm-btn-primary" disabled={signingIn}>
+            <button
+              type="submit"
+              className="adm-btn adm-btn-primary"
+              disabled={signingIn}
+              aria-label={signingIn ? 'Signing in' : 'Sign In'}
+            >
               {signingIn ? 'Signing in...' : 'Sign In'}
             </button>
-            <p className="adm-login-err" role="status">
+            <p className="adm-login-err" role="status" aria-live="polite">
               {loginError}
             </p>
           </form>
@@ -480,7 +511,7 @@ export default function OwnerApp() {
     <div className="adm-shell">
       <aside className="adm-sidebar">
         <div className="adm-brand">
-          <img src="/logo-de.jpg" alt="" />
+          <img src="/logo-de.jpg" alt="" aria-hidden="true" />
           <div>
             <strong>Dhairya Admin</strong>
             <span>Owner Workspace</span>
@@ -491,6 +522,7 @@ export default function OwnerApp() {
           <button
             type="button"
             className={`adm-nav-btn${activeTab === 'products' ? ' active' : ''}`}
+            aria-current={activeTab === 'products' ? 'page' : undefined}
             onClick={() => setActiveTab('products')}
           >
             <span>Products</span>
@@ -499,6 +531,7 @@ export default function OwnerApp() {
           <button
             type="button"
             className={`adm-nav-btn${activeTab === 'add' ? ' active' : ''}`}
+            aria-current={activeTab === 'add' ? 'page' : undefined}
             onClick={() => {
               resetForm();
               setActiveTab('add');
@@ -509,6 +542,7 @@ export default function OwnerApp() {
           <button
             type="button"
             className={`adm-nav-btn${activeTab === 'leads' ? ' active' : ''}`}
+            aria-current={activeTab === 'leads' ? 'page' : undefined}
             onClick={() => setActiveTab('leads')}
           >
             <span>Orders &amp; Leads</span>
@@ -517,6 +551,7 @@ export default function OwnerApp() {
           <button
             type="button"
             className={`adm-nav-btn${activeTab === 'settings' ? ' active' : ''}`}
+            aria-current={activeTab === 'settings' ? 'page' : undefined}
             onClick={() => setActiveTab('settings')}
           >
             <span>Settings &amp; Excel</span>
@@ -524,13 +559,30 @@ export default function OwnerApp() {
         </nav>
 
         <div className="adm-sidebar-foot">
-          <a className="adm-store-link" href="/qr-poster.html" target="_blank" rel="noopener">
+          <a
+            className="adm-store-link"
+            href="/qr-poster.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Shop QR Poster in new tab"
+          >
             Shop QR Poster &#8599;
           </a>
-          <a className="adm-store-link" href="/" target="_blank" rel="noopener">
+          <a
+            className="adm-store-link"
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Storefront in new tab"
+          >
             View Storefront &#8599;
           </a>
-          <button type="button" className="adm-lock-btn" onClick={handleSignOut}>
+          <button
+            type="button"
+            className="adm-lock-btn"
+            onClick={handleSignOut}
+            aria-label="Sign out of Owner Admin"
+          >
             Sign Out
           </button>
         </div>
@@ -542,9 +594,12 @@ export default function OwnerApp() {
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
-          <span className="adm-cloud-pill connected">
-            Live: {session.user?.email || 'Owner'}
-          </span>
+          <div className="adm-topbar-actions">
+            <span className="adm-cloud-pill connected">
+              Live: {session.user?.email || 'Owner'}
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="adm-stats">
@@ -593,8 +648,18 @@ export default function OwnerApp() {
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {products.length === 0 ? (
+                <tbody aria-busy={loadingCatalog && products.length === 0}>
+                  {loadingCatalog && products.length === 0 ? (
+                    [0, 1, 2, 3].map(idx => (
+                      <tr className="adm-skeleton-row" key={idx} aria-label="Loading products">
+                        <td><span className="skeleton-block adm-skeleton-cell" /></td>
+                        <td><span className="skeleton-block adm-skeleton-cell-sm" /></td>
+                        <td><span className="skeleton-block adm-skeleton-cell-sm" /></td>
+                        <td><span className="skeleton-block adm-skeleton-cell-sm" /></td>
+                        <td><span className="skeleton-block adm-skeleton-cell" /></td>
+                      </tr>
+                    ))
+                  ) : products.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="adm-empty">
                         No products yet. Click <strong>+ Add Product</strong> to publish your first item.
@@ -615,7 +680,7 @@ export default function OwnerApp() {
                               <img src={getImgSrc(item)} alt="" />
                               <div>
                                 <strong>{item.name}</strong>
-                                <div style={{ fontSize: '12px', color: 'var(--adm-muted)' }}>{item.category}</div>
+                                <div className="adm-prod-cat">{item.category}</div>
                               </div>
                             </div>
                           </td>
@@ -628,13 +693,28 @@ export default function OwnerApp() {
                           </td>
                           <td>
                             <div className="adm-row-actions">
-                              <button type="button" className="adm-btn adm-btn-outline adm-btn-sm" onClick={() => handleEdit(item)}>
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-outline adm-btn-sm"
+                                aria-label={`Edit ${item.name}`}
+                                onClick={() => handleEdit(item)}
+                              >
                                 Edit
                               </button>
-                              <button type="button" className="adm-btn adm-btn-outline adm-btn-sm" onClick={() => handleToggleStock(item)}>
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-outline adm-btn-sm"
+                                aria-label={`${item.inStock ? 'Hide' : 'Show'} ${item.name}`}
+                                onClick={() => handleToggleStock(item)}
+                              >
                                 {item.inStock ? 'Hide' : 'Show'}
                               </button>
-                              <button type="button" className="adm-btn adm-btn-danger adm-btn-sm" onClick={() => handleDelete(item.id)}>
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-danger adm-btn-sm"
+                                aria-label={`Delete ${item.name}`}
+                                onClick={() => handleDelete(item.id)}
+                              >
                                 Delete
                               </button>
                             </div>
@@ -696,11 +776,12 @@ export default function OwnerApp() {
                   {customCatMode && (
                     <input
                       type="text"
+                      className="adm-custom-cat-input"
                       required
                       placeholder="Type new category name"
+                      aria-label="Custom category name"
                       value={formState.category}
                       onChange={e => setFormState(p => ({ ...p, category: e.target.value }))}
-                      style={{ marginTop: '6px' }}
                     />
                   )}
                 </label>
@@ -763,22 +844,16 @@ export default function OwnerApp() {
                   <input key={fileKey} type="file" accept="image/*" onChange={handleFileChange} />
                 </label>
                 {formState.customImg && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="adm-preview-row">
                     <img
                       src={formState.customImg}
                       alt="Product preview"
-                      style={{
-                        width: '72px',
-                        height: '72px',
-                        objectFit: 'cover',
-                        borderRadius: '8px',
-                        border: '1px solid var(--adm-border)',
-                        background: '#fff'
-                      }}
+                      className="adm-preview-thumb"
                     />
                     <button
                       type="button"
                       className="adm-btn adm-btn-danger adm-btn-sm"
+                      aria-label="Remove main product photo"
                       onClick={() => {
                         setFormState(p => ({ ...p, customImg: '' }));
                         setFileKey(k => k + 1);
@@ -803,46 +878,26 @@ export default function OwnerApp() {
                   />
                 </label>
                 {(formState.extraImages || []).length > 0 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <div className="adm-extra-list">
                     {formState.extraImages.map((src, idx) => (
-                      <div key={`${src.slice(0, 20)}-${idx}`} style={{ position: 'relative' }}>
+                      <div key={`${src.slice(0, 20)}-${idx}`} className="adm-extra-item">
                         <img
                           src={src}
                           alt={`Extra ${idx + 1}`}
-                          style={{
-                            width: '60px',
-                            height: '60px',
-                            objectFit: 'cover',
-                            borderRadius: '8px',
-                            border: '1px solid var(--adm-border)',
-                            background: '#fff'
-                          }}
+                          className="adm-extra-thumb"
                         />
                         <button
                           type="button"
-                          aria-label="Remove extra photo"
+                          className="adm-extra-remove"
+                          aria-label={`Remove extra photo ${idx + 1}`}
                           onClick={() =>
                             setFormState(p => ({
                               ...p,
                               extraImages: p.extraImages.filter((_, i) => i !== idx)
                             }))
                           }
-                          style={{
-                            position: 'absolute',
-                            top: '-6px',
-                            right: '-6px',
-                            width: '20px',
-                            height: '20px',
-                            borderRadius: '50%',
-                            border: 0,
-                            background: '#b42341',
-                            color: '#fff',
-                            fontSize: '12px',
-                            lineHeight: 1,
-                            cursor: 'pointer'
-                          }}
                         >
-                          &times;
+                          <span aria-hidden="true">&times;</span>
                         </button>
                       </div>
                     ))}
@@ -898,7 +953,17 @@ export default function OwnerApp() {
               </div>
             </div>
 
-            {remoteLeads.length === 0 ? (
+            {loadingLeads ? (
+              <div className="adm-leads" aria-busy="true" aria-label="Loading orders and leads">
+                {[0, 1, 2].map(idx => (
+                  <div className="adm-skeleton-lead" key={idx}>
+                    <span className="skeleton-block adm-skeleton-lead-head" />
+                    <span className="skeleton-block adm-skeleton-lead-line" />
+                    <span className="skeleton-block adm-skeleton-lead-line short" />
+                  </div>
+                ))}
+              </div>
+            ) : remoteLeads.length === 0 ? (
               <div className="adm-empty">No orders or enquiries yet.</div>
             ) : (
               <div className="adm-leads">
@@ -906,17 +971,18 @@ export default function OwnerApp() {
                   <div className="adm-lead-card" key={lead.id}>
                     <div className="adm-lead-head">
                       <strong>#{lead.id} &middot; {lead.type}</strong>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span className="adm-lead-controls">
                         <span>{lead.time}</span>
                         <button
                           type="button"
                           className="adm-btn adm-btn-outline adm-btn-sm"
+                          aria-label={`Print bill or quote for order ${lead.id}`}
                           onClick={() => handlePrintLead(lead)}
                         >
                           Print Bill / Quote
                         </button>
                         <select
-                          aria-label="Order status"
+                          aria-label={`Order status for order ${lead.id}`}
                           value={lead.status || 'New'}
                           onChange={async e => {
                             const next = e.target.value;
@@ -992,7 +1058,7 @@ export default function OwnerApp() {
                 <button type="button" className="adm-btn adm-btn-outline" onClick={handleExportJSON}>
                   Export JSON
                 </button>
-                <label className="adm-btn adm-btn-outline" style={{ cursor: 'pointer', flexDirection: 'row' }}>
+                <label className="adm-btn adm-btn-outline adm-import-label">
                   Import JSON
                   <input type="file" accept="application/json" hidden onChange={handleImportJSON} />
                 </label>
@@ -1002,7 +1068,11 @@ export default function OwnerApp() {
         )}
       </main>
 
-      {toast && <div className="adm-toast" role="status">{toast}</div>}
+      {toast && (
+        <div className="adm-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

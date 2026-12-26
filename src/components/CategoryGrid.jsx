@@ -1,14 +1,16 @@
 import { useStore } from '../context/StoreContext.jsx';
 import { DEFAULT_CATEGORIES } from '../data/catalog.js';
 import { IMG } from '../data/images.js';
+import { useTheme } from '../utils/theme.js';
 import SpotlightCard from './reactbits/SpotlightCard.jsx';
 
 export default function CategoryGrid() {
   const { lang, t, scopedProducts, sectionCategories, activeCat, setActiveCat, getImgSrc } = useStore();
+  const { theme } = useTheme();
   const displayCats = sectionCategories.filter(cat => cat !== 'All');
 
   return (
-    <section className="section">
+    <section className="section" id="categories">
       <div className="container">
         <div className="cat-section-head">
           <h2 className="section-heading">{t('catHeading')}</h2>
@@ -38,7 +40,7 @@ export default function CategoryGrid() {
               <SpotlightCard
                 key={cat}
                 className={`cat-card${isActive ? ' active' : ''}`}
-                theme="light"
+                theme={theme}
                 spotlightColor="#a88346"
                 intensity={0.08}
                 borderGlow={0.25}

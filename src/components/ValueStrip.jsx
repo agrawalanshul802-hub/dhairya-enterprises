@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useStore } from '../context/StoreContext.jsx';
+import { useTheme } from '../utils/theme.js';
 import SpotlightCard from './reactbits/SpotlightCard.jsx';
 
 export default function ValueStrip() {
   const { t } = useStore();
+  const { theme } = useTheme();
   const [pinInput, setPinInput] = useState('');
   const [pinMsg, setPinMsg] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -28,7 +30,7 @@ export default function ValueStrip() {
     <section className="container">
       <SpotlightCard
         className="value-bar"
-        theme="light"
+        theme={theme}
         spotlightColor="#a88346"
         intensity={0.12}
         borderGlow={0.45}

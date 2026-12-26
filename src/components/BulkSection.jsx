@@ -55,6 +55,7 @@ export default function BulkSection() {
             <input
               type="text"
               id="bulkName"
+              aria-label="Your name or business"
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Your name or business"
@@ -63,6 +64,7 @@ export default function BulkSection() {
             <input
               type="text"
               id="bulkNeed"
+              aria-label="Items and quantity"
               value={need}
               onChange={e => setNeed(e.target.value)}
               placeholder="Items & quantity (e.g. 50 uniforms)"
@@ -71,7 +73,7 @@ export default function BulkSection() {
             <StarBorder
               type="submit"
               className="btn btn-pink"
-              backgroundColor="#641c34"
+              backgroundColor="var(--pink)"
               textColor="#ffffff"
               borderColor="transparent"
               color="#ffffff"
