@@ -26,7 +26,14 @@ export function getSupabaseClient() {
 
   const key = `${url}::${anonKey}`;
   if (!clientInstance || clientConfigKey !== key) {
-    clientInstance = createClient(url, anonKey);
+    clientInstance = createClient(url, anonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: 'de_supabase_auth'
+      }
+    });
     clientConfigKey = key;
   }
   return clientInstance;

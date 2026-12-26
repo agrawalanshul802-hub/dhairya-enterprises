@@ -82,6 +82,7 @@ export default function OwnerApp() {
   const [stNewPass, setStNewPass] = useState('');
 
   const [supabaseSession, setSupabaseSession] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(isSupabaseEnabled());
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authMsg, setAuthMsg] = useState('');
@@ -120,14 +121,24 @@ export default function OwnerApp() {
       if (remote.settings) setSettings(remote.settings);
     });
 
-    getSupabaseSession().then(session => {
-      if (active) setSupabaseSession(session);
-    });
+    getSupabaseSession()
+      .then(session => {
+        if (active) setSupabaseSession(session);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
 
     const client = getSupabaseClient();
     const { data: sub } = client
-      ? client.auth.onAuthStateChange((_event, session) => {
-          if (active) setSupabaseSession(session);
+      ? client.auth.onAuthStateChange((event, session) => {
+          if (!active) return;
+          if (event === 'SIGNED_OUT') {
+            setSupabaseSession(null);
+          } else if (session) {
+            setSupabaseSession(session);
+          }
+          setCheckingSession(false);
         })
       : { data: null };
 
@@ -541,9 +552,11 @@ export default function OwnerApp() {
           <span className={`adm-cloud-pill${supabaseSession ? ' connected' : ''}`}>
             {supabaseSession
               ? `Cloud Connected: ${supabaseSession.user?.email || 'Owner'}`
-              : supabaseEnabled
-                ? 'Cloud Not Signed In'
-                : 'Local Mode'}
+              : checkingSession
+                ? 'Checking Cloud...'
+                : supabaseEnabled
+                  ? 'Cloud Not Signed In'
+                  : 'Local Mode'}
           </span>
         </div>
 
@@ -568,7 +581,7 @@ export default function OwnerApp() {
         </div>
 
         {/* Supabase Cloud Login Bar */}
-        {supabaseEnabled && (
+        {supabaseEnabled && !checkingSession && (
           <div className="adm-auth-bar">
             {supabaseSession ? (
               <>
