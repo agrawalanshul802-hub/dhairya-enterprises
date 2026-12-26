@@ -395,9 +395,26 @@ function applyLanguage() {
 }
 
 function renderHeroMedia() {
-  $('heroMediaD').innerHTML = [0, 1, 5, 10]
-    .map(idx => `<img src="${IMG[idx]}" alt="">`)
-    .join('');
+  $('slideMedia1').innerHTML = [0, 1, 5, 9].map(idx => `<img src="${IMG[idx]}" alt="">`).join('');
+  $('slideMedia2').innerHTML = [10, 11, 12, 7].map(idx => `<img src="${IMG[idx]}" alt="">`).join('');
+  $('slideMedia3').innerHTML = `<img src="${IMG[13]}" alt="">`;
+}
+
+// Hero Slider Logic
+let currentSlide = 0;
+let sliderTimer = null;
+
+function goToSlide(idx) {
+  currentSlide = (idx + 3) % 3;
+  $('heroTrack').style.transform = `translateX(-${currentSlide * 100}%)`;
+  document.querySelectorAll('.s-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSlide);
+  });
+}
+
+function startSlider() {
+  clearInterval(sliderTimer);
+  sliderTimer = setInterval(() => goToSlide(currentSlide + 1), 5000);
 }
 
 function getScopedItems() {
@@ -413,11 +430,12 @@ function renderCategoryBubbles() {
   $('catBubbles').innerHTML = cats.map(cat => {
     const sample = cat === 'All' ? null : scoped.find(p => p.category === cat);
     const active = cat === activeCat ? 'active' : '';
-    const inner = sample ? `<img src="${getImgSrc(sample)}" alt="${cat}">` : (lang === 'hi' ? 'सभी' : 'All');
-    const ringClass = sample ? 'bubble-ring' : 'bubble-ring bubble-ring-all';
-    return `<button type="button" class="bubble-btn ${active}" data-cat="${cat}" role="listitem">
-      <div class="${ringClass}">${inner}</div>
-      <span>${cat}</span>
+    const media = sample
+      ? `<div class="cat-card-img"><img src="${getImgSrc(sample)}" alt="${cat}"></div>`
+      : `<div class="cat-card-img cat-card-all">${lang === 'hi' ? 'सभी' : 'ALL'}</div>`;
+    return `<button type="button" class="cat-card ${active}" data-cat="${cat}" role="listitem">
+      ${media}
+      <span class="cat-card-label">${cat}</span>
     </button>`;
   }).join('');
 }
@@ -437,27 +455,25 @@ function productCardHTML(item) {
 
   let btnHTML;
   if (!item.inStock) {
-    btnHTML = `<button type="button" class="btn btn-outline" data-enquire="${item.id}">Ask Availability</button>`;
+    btnHTML = `<button type="button" class="btn btn-outline-dark" data-enquire="${item.id}">ASK AVAILABILITY</button>`;
   } else if (item.price) {
-    btnHTML = `<button type="button" class="btn btn-primary" data-add="${item.id}">${t('addToCart')}</button>`;
+    btnHTML = `<button type="button" class="btn btn-pink" data-add="${item.id}">${t('addToCart')}</button>`;
   } else {
-    btnHTML = `<button type="button" class="btn btn-outline" data-enquire="${item.id}">${t('enquireWa')}</button>`;
+    btnHTML = `<button type="button" class="btn btn-outline-dark" data-enquire="${item.id}">${t('enquireWa')}</button>`;
   }
 
   return `<article class="product-card">
     <div class="product-media" data-quick="${item.id}">
       ${!item.inStock ? '<span class="stock-badge">Out of stock</span>' : ''}
       <img src="${getImgSrc(item)}" alt="${item.name}" loading="lazy">
-      <button type="button" class="wish-btn ${isSaved ? 'saved' : ''}" data-wish="${item.id}" aria-label="${isSaved ? 'Remove from saved' : 'Save item'}">
+      <button type="button" class="wish-btn ${isSaved ? 'saved' : ''}" data-wish="${item.id}" aria-label="${isSaved ? 'Remove from wishlist' : 'Add to wishlist'}">
         ${heartIcon(isSaved)}
       </button>
     </div>
     <div class="product-body">
-      <div class="product-meta">
-        <span class="store-tag ${meta.tagClass}">${meta.label}</span>
-        <span class="product-cat">${item.category}</span>
-      </div>
+      <span class="product-brand">${meta.label}</span>
       <h3 class="product-title" data-quick="${item.id}">${item.name}</h3>
+      <span class="product-cat-line">${item.category}</span>
       <div class="price-row">${priceHTML}</div>
       <div class="card-action">${btnHTML}</div>
     </div>
@@ -493,7 +509,7 @@ function renderCatalog() {
     ? items.map(productCardHTML).join('')
     : `<div class="empty-state">
         <p>No product matched your search or filter.</p>
-        <button type="button" class="btn btn-outline" id="resetFilters">Reset filters</button>
+        <button type="button" class="btn btn-outline-dark" id="resetFilters">Reset filters</button>
       </div>`;
 
   const resetBtn = $('resetFilters');
@@ -511,8 +527,11 @@ function renderCatalog() {
 }
 
 function syncSectionTabs() {
-  document.querySelectorAll('.switch-btn').forEach(btn => {
-    const isActive = btn.dataset.section === activeSection;
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    const isCatTab = Boolean(btn.dataset.jumpCat);
+    const isActive = isCatTab
+      ? activeCat === btn.dataset.jumpCat
+      : (activeCat !== 'Uniforms' && btn.dataset.section === activeSection);
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-selected', String(isActive));
   });
@@ -564,8 +583,8 @@ function renderWishlist() {
     const item = getItem(id);
     const priceText = item.price ? `₹${item.price}` : (item.fromPrice ? `From ₹${item.fromPrice}` : t('priceOnEnquiry'));
     const action = item.price && item.inStock
-      ? `<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px" data-add="${id}">${t('addToCart')}</button>`
-      : `<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:12px" data-enquire="${id}">Enquire</button>`;
+      ? `<button type="button" class="btn btn-pink" style="padding:6px 10px;font-size:12px" data-add="${id}">${t('addToCart')}</button>`
+      : `<button type="button" class="btn btn-outline-dark" style="padding:6px 10px;font-size:12px" data-enquire="${id}">Enquire</button>`;
     return `<div class="drawer-item">
       <img src="${getImgSrc(item)}" alt="${item.name}">
       <div>
@@ -641,9 +660,9 @@ function renderModalVariantState() {
 
   const isSaved = wishlist.has(item.id);
   const primaryBtn = finalPrice && item.inStock
-    ? `<button type="button" class="btn btn-primary btn-block" id="modalAddBtn">${t('addToCart')} — ₹${finalPrice}</button>`
-    : `<button type="button" class="btn btn-whatsapp btn-block" id="modalEnqBtn">${t('enquireWa')}</button>`;
-  const secondaryBtn = `<button type="button" class="btn btn-outline btn-block" data-wish="${item.id}">${isSaved ? 'Saved in Wishlist' : 'Save for later'}</button>`;
+    ? `<button type="button" class="btn btn-pink btn-block" id="modalAddBtn">${t('addToCart')} — ₹${finalPrice}</button>`
+    : `<button type="button" class="btn btn-pink btn-block" id="modalEnqBtn">${t('enquireWa')}</button>`;
+  const secondaryBtn = `<button type="button" class="btn btn-outline-dark btn-block" data-wish="${item.id}">${isSaved ? 'SAVED IN WISHLIST' : 'WISHLIST'}</button>`;
 
   $('modalActions').innerHTML = primaryBtn + secondaryBtn;
 
@@ -967,14 +986,33 @@ document.addEventListener('click', e => {
   }
 });
 
-// Section switcher tabs
-document.querySelectorAll('.switch-btn').forEach(btn => {
+// Section nav tabs + Hero slide buttons
+document.querySelectorAll('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     activeSection = btn.dataset.section;
+    activeCat = btn.dataset.jumpCat || 'All';
+    syncSectionTabs();
+    renderCategoryBubbles();
+    renderCatalog();
+    $('catalog').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('[data-slide-section]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeSection = btn.dataset.slideSection;
     activeCat = 'All';
     syncSectionTabs();
     renderCategoryBubbles();
     renderCatalog();
+    $('catalog').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.s-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    goToSlide(Number(dot.dataset.slide));
+    startSlider();
   });
 });
 
@@ -1255,6 +1293,7 @@ $('resetCatalog').addEventListener('click', () => {
 
 // Initialize
 renderHeroMedia();
+startSlider();
 applyLanguage();
 syncSectionTabs();
 renderAll();
