@@ -2,8 +2,8 @@ import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from '../data/catalog.js';
 import { isPlainObject, isValidProduct } from '../utils/export.js';
 
 export const STORAGE_KEYS = {
-  products: 'de_products_v1',
-  settings: 'de_settings_v1',
+  products: 'de_products_v2',
+  settings: 'de_settings_v2',
   leads: 'de_leads_v1',
   cart: 'de_cart_v1',
   wish: 'de_wish_v1',
@@ -30,12 +30,9 @@ export function saveJSON(key, value) {
 export function loadProducts() {
   const stored = loadJSON(STORAGE_KEYS.products, null);
   if (Array.isArray(stored)) {
-    const valid = stored.filter(isValidProduct);
-    if (valid.length > 0) {
-      return valid;
-    }
+    return stored.filter(isValidProduct);
   }
-  return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  return [];
 }
 
 export function saveProducts(products) {
@@ -44,7 +41,12 @@ export function saveProducts(products) {
 
 export function loadSettings() {
   const stored = loadJSON(STORAGE_KEYS.settings, null);
-  return { ...DEFAULT_SETTINGS, ...(isPlainObject(stored) ? stored : {}) };
+  const merged = { ...DEFAULT_SETTINGS, ...(isPlainObject(stored) ? stored : {}) };
+  // Never persist raw legacy plaintext PIN
+  if ('pin' in merged) {
+    delete merged.pin;
+  }
+  return merged;
 }
 
 export function saveSettings(settings) {

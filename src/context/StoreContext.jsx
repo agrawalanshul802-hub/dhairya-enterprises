@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from '../data/catalog.js';
+import { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from '../data/catalog.js';
 import { IMG } from '../data/images.js';
 import { translate } from '../data/i18n.js';
 import {
@@ -270,9 +270,13 @@ export function StoreProvider({ children }) {
   }, [products, activeSection]);
 
   const sectionCategories = useMemo(() => {
-    const unique = new Set(scopedProducts.map(p => p.category));
+    const baseCats = DEFAULT_CATEGORIES
+      .filter(c => activeSection === 'all' || c.section === activeSection)
+      .map(c => c.name);
+    const productCats = scopedProducts.map(p => p.category);
+    const unique = new Set([...baseCats, ...productCats]);
     return ['All', ...unique];
-  }, [scopedProducts]);
+  }, [activeSection, scopedProducts]);
 
   // Ensure activeCat stays valid when activeSection changes
   useEffect(() => {

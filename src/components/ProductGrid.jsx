@@ -1,8 +1,10 @@
 import { useStore } from '../context/StoreContext.jsx';
+import { openWhatsApp } from '../utils/export.js';
 import ProductCard from './ProductCard.jsx';
 
 export default function ProductGrid() {
   const {
+    products,
     activeCat,
     onlyPriced,
     setOnlyPriced,
@@ -11,6 +13,8 @@ export default function ProductGrid() {
     searchQuery,
     filteredProducts,
     resetFilters,
+    settings,
+    logLead,
     t
   } = useStore();
 
@@ -19,6 +23,14 @@ export default function ProductGrid() {
   const metaText = `${filteredProducts.length} item${filteredProducts.length === 1 ? '' : 's'} shown${
     trimmedQuery ? ` for "${trimmedQuery}"` : ''
   }`;
+
+  const handleEnquireCategory = () => {
+    const label = activeCat === 'All' ? 'your catalogue' : `${activeCat} items`;
+    const msg = `Hello ${settings.brandName}, please share photos and prices for ${label}.`;
+    logLead('Category Enquiry', msg);
+    const isTech = ['Mobiles', 'Accessories', 'Computers', 'Services'].includes(activeCat);
+    openWhatsApp(isTech ? settings.techPhone : settings.phone, msg);
+  };
 
   return (
     <section className="section catalog-section" id="catalog">
@@ -60,6 +72,21 @@ export default function ProductGrid() {
         <div className="product-grid" id="list">
           {filteredProducts.length > 0 ? (
             filteredProducts.map(item => <ProductCard key={item.id} item={item} />)
+          ) : products.length === 0 ? (
+            <div className="empty-state">
+              <p>
+                {activeCat === 'All'
+                  ? 'Fresh catalogue items are being updated. Message us on WhatsApp for latest photos, wholesale & retail prices.'
+                  : `Browse ${activeCat} directly on WhatsApp — share your requirement for photos and best counter rates.`}
+              </p>
+              <button
+                type="button"
+                className="btn btn-pink"
+                onClick={handleEnquireCategory}
+              >
+                {t('enquireWa')}
+              </button>
+            </div>
           ) : (
             <div className="empty-state">
               <p>No product matched your search or filter.</p>

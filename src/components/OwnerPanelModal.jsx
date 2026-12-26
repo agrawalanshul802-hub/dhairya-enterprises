@@ -17,6 +17,14 @@ import {
   exportProductsCSV,
   parseCatalogueJSON
 } from '../utils/export.js';
+import {
+  INACTIVITY_MS,
+  clearLockState,
+  getLockRemainingSeconds,
+  hashPasscode,
+  recordFailedAttempt,
+  verifyPasscode
+} from '../utils/security.js';
 import CountUp from './reactbits/CountUp.jsx';
 
 const EMPTY_FORM = {
@@ -63,7 +71,9 @@ export default function OwnerPanelModal() {
   const [stPhone, setStPhone] = useState(settings.phone || DEFAULT_SETTINGS.phone);
   const [stEmail, setStEmail] = useState(settings.email || DEFAULT_SETTINGS.email);
   const [stAddress, setStAddress] = useState(settings.address || DEFAULT_SETTINGS.address);
-  const [stPin, setStPin] = useState(settings.pin || DEFAULT_SETTINGS.pin);
+  const [stPin, setStPin] = useState('');
+  const [lockSeconds, setLockSeconds] = useState(0);
+  const [checkingPin, setCheckingPin] = useState(false);
 
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -73,14 +83,52 @@ export default function OwnerPanelModal() {
     if (ownerOpen) {
       setPinInput('');
       setPinMsg('');
+      setLockSeconds(getLockRemainingSeconds());
     }
   }, [ownerOpen]);
+
+  // Live lockout countdown
+  useEffect(() => {
+    if (!ownerOpen || ownerUnlocked || lockSeconds <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      const remaining = getLockRemainingSeconds();
+      setLockSeconds(remaining);
+      if (remaining <= 0) {
+        setPinMsg('');
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [ownerOpen, ownerUnlocked, lockSeconds]);
+
+  // Auto-lock Owner Panel after 10 minutes of inactivity
+  useEffect(() => {
+    if (!ownerOpen || !ownerUnlocked) return undefined;
+    let idleTimer = window.setTimeout(() => {
+      setOwnerUnlocked(false);
+      setPinMsg('Session locked due to inactivity.');
+    }, INACTIVITY_MS);
+
+    const resetIdle = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        setOwnerUnlocked(false);
+        setPinMsg('Session locked due to inactivity.');
+      }, INACTIVITY_MS);
+    };
+
+    window.addEventListener('pointerdown', resetIdle);
+    window.addEventListener('keydown', resetIdle);
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener('pointerdown', resetIdle);
+      window.removeEventListener('keydown', resetIdle);
+    };
+  }, [ownerOpen, ownerUnlocked, setOwnerUnlocked]);
 
   useEffect(() => {
     setStPhone(settings.phone || DEFAULT_SETTINGS.phone);
     setStEmail(settings.email || DEFAULT_SETTINGS.email);
     setStAddress(settings.address || DEFAULT_SETTINGS.address);
-    setStPin(settings.pin || DEFAULT_SETTINGS.pin);
   }, [settings]);
 
   if (!ownerOpen) return null;
@@ -89,14 +137,43 @@ export default function OwnerPanelModal() {
   const fixedPriceCount = products.filter(p => p.price > 0).length;
   const outOfStockCount = products.filter(p => !p.inStock).length;
 
-  const handlePinSubmit = e => {
+  const handlePinSubmit = async e => {
     e.preventDefault();
-    if (pinInput === (settings.pin || DEFAULT_SETTINGS.pin)) {
-      setOwnerUnlocked(true);
-      setPinMsg('');
-    } else {
-      setPinMsg('Wrong PIN. Try again.');
+    const activeLock = getLockRemainingSeconds();
+    if (activeLock > 0) {
+      setLockSeconds(activeLock);
+      setPinMsg(`Too many wrong attempts. Try again in ${activeLock}s.`);
+      return;
     }
+
+    setCheckingPin(true);
+    try {
+      const valid = await verifyPasscode(pinInput, settings.pinHash);
+      if (valid) {
+        clearLockState();
+        setLockSeconds(0);
+        setOwnerUnlocked(true);
+        setPinInput('');
+        setPinMsg('');
+      } else {
+        const { attemptsLeft, lockedSeconds } = recordFailedAttempt();
+        setPinInput('');
+        if (lockedSeconds > 0) {
+          setLockSeconds(lockedSeconds);
+          setPinMsg(`Too many wrong attempts. Panel locked for ${lockedSeconds}s.`);
+        } else {
+          setPinMsg(`Wrong passcode. ${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} left.`);
+        }
+      }
+    } finally {
+      setCheckingPin(false);
+    }
+  };
+
+  const handleLockPanel = () => {
+    setOwnerUnlocked(false);
+    setPinInput('');
+    setPinMsg('Panel locked.');
   };
 
   const resetProductForm = () => {
@@ -203,26 +280,34 @@ export default function OwnerPanelModal() {
     setActiveTab('products');
   };
 
-  const handleSettingsSubmit = e => {
+  const handleSettingsSubmit = async e => {
     e.preventDefault();
     const cleanPhone = cleanPhoneDigits(stPhone) || DEFAULT_SETTINGS.phone;
     const cleanEmail = stEmail.trim() || DEFAULT_SETTINGS.email;
     const cleanAddress = stAddress.trim() || DEFAULT_SETTINGS.address;
-    const cleanPin = stPin.trim();
+    const newPass = stPin.trim();
 
+    if (newPass && newPass.length < 6) {
+      showToast('New passcode must be at least 6 characters');
+      return;
+    }
+
+    const nextPinHash = newPass ? await hashPasscode(newPass) : settings.pinHash;
     const nextSettings = {
       ...settings,
       phone: cleanPhone,
       email: cleanEmail,
       address: cleanAddress,
-      pin: cleanPin.length >= 4 ? cleanPin : settings.pin
+      pinHash: nextPinHash
     };
+    delete nextSettings.pin;
 
     updateSettings(nextSettings);
+    setStPin('');
     if (supabaseSession) {
       saveSettingsSupabase(nextSettings);
     }
-    showToast('Store settings saved');
+    showToast(newPass ? 'Settings & new passcode saved' : 'Store settings saved');
   };
 
   const handleExportProductsCSV = () => {
@@ -236,7 +321,10 @@ export default function OwnerPanelModal() {
   };
 
   const handleExportJSON = () => {
-    exportCatalogueJSON({ settings, products });
+    const safeSettings = { ...settings };
+    delete safeSettings.pin;
+    delete safeSettings.pinHash;
+    exportCatalogueJSON({ settings: safeSettings, products });
   };
 
   const handleImportJSON = e => {
@@ -317,43 +405,61 @@ export default function OwnerPanelModal() {
                 Manage catalogue, prices, WhatsApp orders &amp; Excel exports
               </p>
             </div>
-            <button
-              type="button"
-              className="close-btn"
-              id="closeOwner"
-              aria-label="Close"
-              onClick={closeOwner}
-            >
-              &times;
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {ownerUnlocked && (
+                <button
+                  type="button"
+                  className="mini-btn"
+                  onClick={handleLockPanel}
+                >
+                  Lock
+                </button>
+              )}
+              <button
+                type="button"
+                className="close-btn"
+                id="closeOwner"
+                aria-label="Close"
+                onClick={closeOwner}
+              >
+                &times;
+              </button>
+            </div>
           </div>
 
           {!ownerUnlocked ? (
             <div className="owner-login" id="ownerLogin">
               <form id="ownerPinForm" className="pin-gate-form" onSubmit={handlePinSubmit}>
                 <label htmlFor="ownerPinInput">
-                  <strong>Enter Owner PIN</strong>
+                  <strong>Enter Owner Passcode</strong>
                 </label>
                 <p className="catalog-sub">
-                  Default PIN: <code>1234</code>
+                  Protected by SHA-256 verification &middot; 5-attempt lockout &middot; auto-locks after 10 min idle
                 </p>
                 <div className="pin-gate-row">
                   <input
                     type="password"
                     id="ownerPinInput"
-                    placeholder="Enter PIN"
+                    placeholder={lockSeconds > 0 ? `Locked (${lockSeconds}s)` : 'Enter passcode'}
                     value={pinInput}
                     onChange={e => setPinInput(e.target.value)}
+                    disabled={lockSeconds > 0 || checkingPin}
                     required
-                    autoComplete="off"
+                    autoComplete="current-password"
                     autoFocus
                   />
-                  <button type="submit" className="btn btn-pink">
-                    Unlock
+                  <button
+                    type="submit"
+                    className="btn btn-pink"
+                    disabled={lockSeconds > 0 || checkingPin}
+                  >
+                    {lockSeconds > 0 ? `${lockSeconds}s` : 'Unlock'}
                   </button>
                 </div>
                 <p className="status-msg" id="ownerPinMsg" role="status">
-                  {pinMsg}
+                  {lockSeconds > 0
+                    ? `Too many wrong attempts. Try again in ${lockSeconds}s.`
+                    : pinMsg}
                 </p>
               </form>
             </div>
@@ -517,7 +623,14 @@ export default function OwnerPanelModal() {
                         </tr>
                       </thead>
                       <tbody id="ownerProductRows">
-                        {products.map(item => {
+                        {products.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} style={{ textAlign: 'center', padding: '28px 12px', color: 'var(--muted)' }}>
+                              No products added yet. Open <strong>+ Add Product</strong> to add your first item.
+                            </td>
+                          </tr>
+                        ) : (
+                          products.map(item => {
                           const meta = SECTION_LABELS[item.section] || SECTION_LABELS.furnishing;
                           const priceLabel = item.price
                             ? `₹${item.price}`
@@ -577,7 +690,8 @@ export default function OwnerPanelModal() {
                               </td>
                             </tr>
                           );
-                        })}
+                        })
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -794,12 +908,14 @@ export default function OwnerPanelModal() {
                     </label>
 
                     <label>
-                      Change Owner PIN
+                      Change Owner Passcode (min 6 characters, leave blank to keep current)
                       <input
-                        type="text"
+                        type="password"
                         id="stPin"
-                        minLength={4}
-                        maxLength={12}
+                        minLength={6}
+                        maxLength={32}
+                        placeholder="Enter new passcode"
+                        autoComplete="new-password"
                         value={stPin}
                         onChange={e => setStPin(e.target.value)}
                       />

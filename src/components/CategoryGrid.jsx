@@ -1,4 +1,6 @@
 import { useStore } from '../context/StoreContext.jsx';
+import { DEFAULT_CATEGORIES } from '../data/catalog.js';
+import { IMG } from '../data/images.js';
 import SpotlightCard from './reactbits/SpotlightCard.jsx';
 
 export default function CategoryGrid() {
@@ -11,6 +13,12 @@ export default function CategoryGrid() {
         <div className="cat-cards" id="catBubbles" role="list">
           {sectionCategories.map(cat => {
             const sample = cat === 'All' ? null : scopedProducts.find(p => p.category === cat);
+            const defaultMeta = cat === 'All' ? null : DEFAULT_CATEGORIES.find(c => c.name === cat);
+            const thumbSrc = sample
+              ? getImgSrc(sample)
+              : defaultMeta
+                ? IMG[defaultMeta.imgIdx]
+                : null;
             const isActive = cat === activeCat;
 
             return (
@@ -30,9 +38,9 @@ export default function CategoryGrid() {
                   aria-pressed={isActive}
                   onClick={() => setActiveCat(cat)}
                 >
-                  {sample ? (
+                  {thumbSrc ? (
                     <div className="cat-card-img">
-                      <img src={getImgSrc(sample)} alt={cat} />
+                      <img src={thumbSrc} alt={cat} />
                     </div>
                   ) : (
                     <div className="cat-card-img cat-card-all">{lang === 'hi' ? 'सभी' : 'ALL'}</div>
