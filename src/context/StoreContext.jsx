@@ -92,22 +92,40 @@ export function StoreProvider({ children }) {
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
-  // Optional Supabase initial sync & auth session listener
+  // Optional Supabase initial sync, live Realtime updates, and focus/tab sync
   useEffect(() => {
-    if (!isSupabaseEnabled()) return undefined;
-    let active = true;
+    const onStorage = e => {
+      if (e.key === 'de_products_v2') setProducts(loadProducts());
+      if (e.key === 'de_settings_v2') setSettings(loadSettings());
+    };
+    window.addEventListener('storage', onStorage);
 
-    fetchPublicCatalog(loadSettings()).then(remote => {
-      if (!active || !remote) return;
-      if (Array.isArray(remote.products)) {
-        setProducts(remote.products);
-        saveProducts(remote.products);
-      }
-      if (remote.settings) {
-        setSettings(remote.settings);
-        saveSettings(remote.settings);
-      }
-    });
+    if (!isSupabaseEnabled()) {
+      return () => window.removeEventListener('storage', onStorage);
+    }
+
+    let active = true;
+    const refreshRemote = () => {
+      fetchPublicCatalog(loadSettings()).then(remote => {
+        if (!active || !remote) return;
+        if (Array.isArray(remote.products)) {
+          setProducts(remote.products);
+          saveProducts(remote.products);
+        }
+        if (remote.settings) {
+          setSettings(remote.settings);
+          saveSettings(remote.settings);
+        }
+      });
+    };
+
+    refreshRemote();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshRemote();
+    };
+    window.addEventListener('focus', refreshRemote);
+    document.addEventListener('visibilitychange', onVisibility);
 
     getSupabaseSession().then(session => {
       if (active) setSupabaseSession(session);
@@ -120,9 +138,23 @@ export function StoreProvider({ children }) {
         })
       : { data: null };
 
+    const realtimeChannel = client
+      ? client
+          .channel('dhairya-live-catalog')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, refreshRemote)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, refreshRemote)
+          .subscribe()
+      : null;
+
     return () => {
       active = false;
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', refreshRemote);
+      document.removeEventListener('visibilitychange', onVisibility);
       subscription?.subscription?.unsubscribe?.();
+      if (client && realtimeChannel) {
+        client.removeChannel(realtimeChannel);
+      }
     };
   }, []);
 

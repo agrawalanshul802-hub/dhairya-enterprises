@@ -265,14 +265,30 @@ export default function OwnerApp() {
   const handleToggleStock = async item => {
     const updated = { ...item, inStock: !item.inStock };
     setProducts(prev => prev.map(p => (p.id === item.id ? updated : p)));
-    if (supabaseSession) await upsertProductSupabase(updated);
-    showToast(updated.inStock ? 'Marked In Stock' : 'Marked Out of Stock');
+    if (supabaseSession) {
+      const res = await upsertProductSupabase(updated);
+      if (!res.ok) {
+        showToast(`Cloud sync failed: ${res.error?.message || 'Try signing in again'}`);
+        return;
+      }
+      showToast(updated.inStock ? 'Live: Marked In Stock' : 'Live: Marked Out of Stock');
+      return;
+    }
+    showToast('Saved locally — connect Cloud Sync to update live site');
   };
 
   const handleDelete = async id => {
     setProducts(prev => prev.filter(p => p.id !== id));
-    if (supabaseSession) await deleteProductSupabase(id);
-    showToast('Product deleted');
+    if (supabaseSession) {
+      const res = await deleteProductSupabase(id);
+      if (!res.ok) {
+        showToast(`Cloud delete failed: ${res.error?.message || 'Try signing in again'}`);
+        return;
+      }
+      showToast('Deleted live from storefront');
+      return;
+    }
+    showToast('Deleted locally — connect Cloud Sync to update live site');
   };
 
   const handleFileChange = async e => {
@@ -314,13 +330,20 @@ export default function OwnerApp() {
 
     if (editId) {
       setProducts(prev => prev.map(p => (p.id === editId ? { ...p, ...data } : p)));
-      showToast('Product updated');
     } else {
       setProducts(prev => [data, ...prev]);
-      showToast('Product added');
     }
 
-    if (supabaseSession) await upsertProductSupabase(data);
+    if (supabaseSession) {
+      const res = await upsertProductSupabase(data);
+      if (!res.ok) {
+        showToast(`Cloud publish failed: ${res.error?.message || 'Check Cloud Sync login'}`);
+        return;
+      }
+      showToast(editId ? 'Updated live on storefront!' : 'Published live to storefront!');
+    } else {
+      showToast('Saved locally — sign in to Cloud Sync to publish live');
+    }
     resetForm();
     setActiveTab('products');
   };
@@ -344,8 +367,16 @@ export default function OwnerApp() {
 
     setSettings(nextSettings);
     setStNewPass('');
-    if (supabaseSession) await saveSettingsSupabase(nextSettings);
-    showToast(newPass ? 'Settings & passcode updated' : 'Settings saved');
+    if (supabaseSession) {
+      const res = await saveSettingsSupabase(nextSettings);
+      if (!res.ok) {
+        showToast(`Cloud settings failed: ${res.error?.message || 'Try signing in again'}`);
+        return;
+      }
+      showToast(newPass ? 'Settings & passcode updated live' : 'Settings published live');
+    } else {
+      showToast('Saved locally — connect Cloud Sync to update live site');
+    }
   };
 
   const handleExportJSON = () => {
