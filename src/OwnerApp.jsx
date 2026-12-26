@@ -30,6 +30,7 @@ import {
   exportProductsCSV,
   parseCatalogueJSON
 } from './utils/export.js';
+import { compressImageToWebP } from './utils/imageCompress.js';
 import {
   INACTIVITY_MS,
   clearLockState,
@@ -303,23 +304,89 @@ export default function OwnerApp() {
   };
 
   const handleFileChange = async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+    const file = await compressImageToWebP(rawFile);
     if (supabaseSession) {
-      showToast('Uploading photo to cloud...');
+      showToast('Compressing & uploading WebP photo...');
       const up = await uploadProductImageSupabase(file);
       if (up.ok && up.url) {
         setFormState(prev => ({ ...prev, customImg: up.url }));
-        showToast('Photo uploaded');
+        showToast('WebP photo uploaded');
         return;
       }
     }
     const reader = new FileReader();
     reader.onload = () => {
       setFormState(prev => ({ ...prev, customImg: String(reader.result || '') }));
-      showToast('Photo ready');
+      showToast('Photo compressed & ready');
     };
     reader.readAsDataURL(file);
+  };
+
+  const handlePrintLead = lead => {
+    const win = window.open('', '_blank', 'width=760,height=900');
+    if (!win) {
+      showToast('Allow pop-ups to print bill/quote');
+      return;
+    }
+    const safe = str =>
+      String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const phoneDigits = cleanPhoneDigits(settings.phone);
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Estimate — ${safe(settings.brandName)}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #241d1c; margin: 0; padding: 36px; }
+    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #641c34; padding-bottom: 16px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 52px; height: 52px; object-fit: contain; }
+    .brand h1 { margin: 0; font-size: 22px; color: #641c34; }
+    .brand p { margin: 2px 0 0; font-size: 12.5px; color: #5e524e; }
+    .meta { text-align: right; font-size: 12.5px; color: #5e524e; }
+    .box { border: 1px solid #e6dfd4; border-radius: 8px; padding: 18px; background: #faf8f4; margin-bottom: 20px; }
+    .box h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: #641c34; }
+    pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.6; }
+    .foot { margin-top: 40px; font-size: 12px; color: #7e716b; border-top: 1px solid #e6dfd4; padding-top: 12px; display: flex; justify-content: space-between; }
+    @media print { body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <img src="${window.location.origin}/logo-de.jpg" alt="">
+      <div>
+        <h1>${safe(settings.brandName)}</h1>
+        <p>${safe(settings.address)}</p>
+        <p>Phone / WhatsApp: +${safe(phoneDigits)} &middot; ${safe(settings.email)}</p>
+      </div>
+    </div>
+    <div class="meta">
+      <div><strong>${safe(lead.type || 'Order Estimate')}</strong></div>
+      <div>${safe(lead.time)}</div>
+      ${lead.status ? `<div>Status: <strong>${safe(lead.status)}</strong></div>` : ''}
+    </div>
+  </div>
+  <div class="box">
+    <h2>Order / Enquiry Details</h2>
+    <pre>${safe(lead.text)}</pre>
+  </div>
+  ${lead.estimatedTotal > 0 ? `<p style="text-align:right;font-size:18px;font-weight:700;color:#641c34">Estimated Total: ₹${safe(lead.estimatedTotal)} + shipping</p>` : ''}
+  <div class="foot">
+    <span>Thank you for shopping with ${safe(settings.brandName)}!</span>
+    <span>Delivery all over India</span>
+  </div>
+  <script>window.onload = () => window.print();</script>
+</body>
+</html>`;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
   };
 
   const handleSaveProduct = async e => {
@@ -917,6 +984,13 @@ export default function OwnerApp() {
                       <strong>{lead.type}</strong>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
                         <span>{lead.time}</span>
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn-outline adm-btn-sm"
+                          onClick={() => handlePrintLead(lead)}
+                        >
+                          Print Bill / Quote
+                        </button>
                         {lead.remote && (
                           <select
                             aria-label="Order status"
