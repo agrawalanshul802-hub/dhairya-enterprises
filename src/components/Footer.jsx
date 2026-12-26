@@ -43,6 +43,7 @@ export default function Footer() {
             >
               Directions
             </a>
+            <a href="/track">Track Order</a>
           </div>
         </div>
 

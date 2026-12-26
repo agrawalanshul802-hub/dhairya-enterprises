@@ -20,8 +20,10 @@ export default function QuickViewModal() {
 
   const item = quickViewId ? getItem(quickViewId) : null;
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
   useEffect(() => {
+    setActivePhotoIdx(0);
     if (!item || !Array.isArray(item.variants) || item.variants.length === 0) {
       setSelectedIdx(0);
       return;
@@ -31,6 +33,12 @@ export default function QuickViewModal() {
   }, [quickViewId, item]);
 
   if (!item) return null;
+
+  const gallery = [
+    getImgSrc(item),
+    ...(Array.isArray(item.extraImages) ? item.extraImages.filter(Boolean) : [])
+  ];
+  const mainPhoto = gallery[activePhotoIdx] || gallery[0];
 
   const meta = SECTION_LABELS[item.section] || SECTION_LABELS.furnishing;
   const hasVariants = Array.isArray(item.variants) && item.variants.length > 0;
@@ -96,8 +104,32 @@ export default function QuickViewModal() {
             &times;
           </button>
 
-          <div className="modal-media">
-            <img id="modalImg" src={getImgSrc(item)} alt={item.name} />
+          <div className="modal-media" style={{ flexDirection: 'column', gap: '12px' }}>
+            <img id="modalImg" src={mainPhoto} alt={item.name} />
+            {gallery.length > 1 && (
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {gallery.map((src, idx) => (
+                  <button
+                    key={`${src.slice(0, 24)}-${idx}`}
+                    type="button"
+                    aria-label={`View photo ${idx + 1}`}
+                    onClick={() => setActivePhotoIdx(idx)}
+                    style={{
+                      padding: 0,
+                      width: '52px',
+                      height: '52px',
+                      borderRadius: '6px',
+                      overflow: 'hidden',
+                      border: idx === activePhotoIdx ? '2px solid var(--pink)' : '1px solid var(--border)',
+                      background: '#fff',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="modal-body">

@@ -4,6 +4,8 @@
   "rewrites": [
     { "source": "/owner", "destination": "/owner.html" },
     { "source": "/owner/", "destination": "/owner.html" },
+    { "source": "/track", "destination": "/track.html" },
+    { "source": "/track/", "destination": "/track.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

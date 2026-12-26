@@ -52,6 +52,7 @@ function mapRemoteProduct(row) {
     variants: Array.isArray(row.variants) && row.variants.length ? row.variants : undefined,
     variantLabel: row.variant_label || '',
     customImg: row.image_url || '',
+    extraImages: Array.isArray(row.extra_images) ? row.extra_images.filter(Boolean) : [],
     imgIdx: Number.isFinite(Number(row.img_idx)) ? Number(row.img_idx) : 0,
     inStock: row.in_stock !== false
   };
@@ -237,6 +238,7 @@ export async function upsertProductSupabase(product) {
     variants: Array.isArray(product.variants) ? product.variants : [],
     variant_label: product.variantLabel || '',
     image_url: product.customImg || '',
+    extra_images: Array.isArray(product.extraImages) ? product.extraImages.slice(0, 3) : [],
     img_idx: Number(product.imgIdx) || 0,
     in_stock: product.inStock !== false,
     updated_at: new Date().toISOString()

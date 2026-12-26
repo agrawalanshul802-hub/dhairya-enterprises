@@ -22,6 +22,7 @@ self.addEventListener('fetch', event => {
   if (
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/owner') ||
+    url.pathname.startsWith('/track') ||
     url.pathname.endsWith('supabase-config.js')
   ) {
     return;

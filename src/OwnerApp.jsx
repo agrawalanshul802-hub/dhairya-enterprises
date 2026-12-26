@@ -51,6 +51,7 @@ const EMPTY_FORM = {
   moq: '',
   imgIdx: '0',
   customImg: '',
+  extraImages: [],
   inStock: true
 };
 
@@ -268,6 +269,7 @@ export default function OwnerApp() {
       moq: item.moq || '',
       imgIdx: String(item.imgIdx || 0),
       customImg: item.customImg || '',
+      extraImages: Array.isArray(item.extraImages) ? item.extraImages.slice(0, 3) : [],
       inStock: item.inStock !== false
     });
     setCustomCatMode(!categoryOptions.includes(item.category));
@@ -322,6 +324,35 @@ export default function OwnerApp() {
       showToast('Photo compressed & ready');
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleExtraFilesChange = async e => {
+    const picked = [...(e.target.files || [])].slice(0, 3);
+    if (!picked.length) return;
+    showToast('Compressing extra photos...');
+    const urls = [];
+    for (const rawFile of picked) {
+      const file = await compressImageToWebP(rawFile);
+      if (supabaseSession) {
+        const up = await uploadProductImageSupabase(file);
+        if (up.ok && up.url) {
+          urls.push(up.url);
+          continue;
+        }
+      }
+      const dataUrl = await new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ''));
+        r.onerror = () => resolve('');
+        r.readAsDataURL(file);
+      });
+      if (dataUrl) urls.push(dataUrl);
+    }
+    setFormState(prev => ({
+      ...prev,
+      extraImages: [...(prev.extraImages || []), ...urls].slice(0, 3)
+    }));
+    showToast(`${urls.length} extra photo${urls.length === 1 ? '' : 's'} added`);
   };
 
   const handlePrintLead = lead => {
@@ -403,6 +434,7 @@ export default function OwnerApp() {
       moq: formState.moq.trim(),
       imgIdx: Number(formState.imgIdx) || 0,
       customImg: formState.customImg || '',
+      extraImages: Array.isArray(formState.extraImages) ? formState.extraImages.slice(0, 3) : [],
       inStock: Boolean(formState.inStock)
     };
 
@@ -880,7 +912,7 @@ export default function OwnerApp() {
 
               <div className="adm-form-grid">
                 <label>
-                  Product Photo {supabaseSession ? '(Cloud Storage)' : '(Local)'}
+                  Main Product Photo {supabaseSession ? '(Cloud WebP)' : '(Local)'}
                   <input key={fileKey} type="file" accept="image/*" onChange={handleFileChange} />
                 </label>
                 {formState.customImg && (
@@ -907,6 +939,66 @@ export default function OwnerApp() {
                     >
                       Remove Photo
                     </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="adm-form-grid">
+                <label>
+                  Extra Gallery Photos (up to 3, optional)
+                  <input
+                    key={`extra-${fileKey}`}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={(formState.extraImages || []).length >= 3}
+                    onChange={handleExtraFilesChange}
+                  />
+                </label>
+                {(formState.extraImages || []).length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    {formState.extraImages.map((src, idx) => (
+                      <div key={`${src.slice(0, 20)}-${idx}`} style={{ position: 'relative' }}>
+                        <img
+                          src={src}
+                          alt={`Extra ${idx + 1}`}
+                          style={{
+                            width: '60px',
+                            height: '60px',
+                            objectFit: 'cover',
+                            borderRadius: '8px',
+                            border: '1px solid var(--adm-border)',
+                            background: '#fff'
+                          }}
+                        />
+                        <button
+                          type="button"
+                          aria-label="Remove extra photo"
+                          onClick={() =>
+                            setFormState(p => ({
+                              ...p,
+                              extraImages: p.extraImages.filter((_, i) => i !== idx)
+                            }))
+                          }
+                          style={{
+                            position: 'absolute',
+                            top: '-6px',
+                            right: '-6px',
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '50%',
+                            border: 0,
+                            background: '#b42341',
+                            color: '#fff',
+                            fontSize: '12px',
+                            lineHeight: 1,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

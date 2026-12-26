@@ -8,7 +8,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        owner: resolve(__dirname, 'owner.html')
+        owner: resolve(__dirname, 'owner.html'),
+        track: resolve(__dirname, 'track.html')
       }
     }
   }
