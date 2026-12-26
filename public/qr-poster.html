@@ -51,10 +51,26 @@
       box-shadow: 0 18px 50px rgba(36, 29, 28, 0.16);
     }
     .poster-inner {
+      position: relative;
+      overflow: hidden;
       border: 1.5px solid #a88346;
       border-radius: 8px;
       padding: 34px 28px 28px;
       text-align: center;
+    }
+    .poster-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("/logo-de.jpg") center / 85% no-repeat;
+      opacity: 0.06;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .poster-inner > * {
+      position: relative;
+      z-index: 1;
     }
     .brand {
       display: inline-flex;
