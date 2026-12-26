@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dhairya Enterprises — Printable Shop QR Poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Mukta:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #e9e2d8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+      font-family: "Plus Jakarta Sans", "Mukta", system-ui, sans-serif;
+      color: #241d1c;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tool-btn {
+      border: 1px solid #641c34;
+      background: #641c34;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font: 600 13.5px "Plus Jakarta Sans", sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tool-btn.outline {
+      background: #fff;
+      color: #641c34;
+    }
+    .poster {
+      width: min(560px, 100%);
+      background: #faf8f4;
+      border: 3px solid #641c34;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 18px 50px rgba(36, 29, 28, 0.16);
+    }
+    .poster-inner {
+      border: 1.5px solid #a88346;
+      border-radius: 8px;
+      padding: 34px 28px 28px;
+      text-align: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .brand-name {
+      text-align: left;
+      line-height: 1.08;
+    }
+    .brand-name h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #641c34;
+    }
+    .brand-name span {
+      font-family: "Mukta", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #a88346;
+    }
+    .tagline {
+      margin: 8px 0 22px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #241d1c;
+    }
+    .qr-frame {
+      display: inline-block;
+      background: #fff;
+      padding: 18px;
+      border-radius: 14px;
+      border: 2px solid #e6dfd4;
+      box-shadow: 0 8px 24px rgba(100, 28, 52, 0.08);
+    }
+    .qr-frame img {
+      width: 260px;
+      height: 260px;
+      display: block;
+    }
+    .scan-pill {
+      display: inline-block;
+      margin: 18px 0 20px;
+      background: #641c34;
+      color: #faf8f4;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 0 22px;
+      padding: 14px 10px;
+      border-top: 1px solid #e6dfd4;
+      border-bottom: 1px solid #e6dfd4;
+    }
+    .step strong {
+      display: block;
+      font-size: 13px;
+      color: #641c34;
+    }
+    .step span {
+      font-size: 12px;
+      color: #5e524e;
+    }
+    .cats {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #5e524e;
+      line-height: 1.55;
+    }
+    .contact {
+      font-size: 13px;
+      color: #241d1c;
+      line-height: 1.55;
+    }
+    .contact strong {
+      color: #641c34;
+    }
+    .url-note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: #82756f;
+      word-break: break-all;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .poster {
+        width: 100%;
+        max-width: 180mm;
+        box-shadow: none;
+        margin: 0 auto;
+      }
+      .qr-frame img { width: 88mm; height: 88mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="tool-btn" onclick="window.print()">Print / Save as PDF (A4)</button>
+    <a class="tool-btn outline" href="/dhairya-qr.png" download="dhairya-enterprises-qr.png">Download QR PNG</a>
+    <a class="tool-btn outline" href="/">Open Storefront</a>
+  </div>
+
+  <main class="poster">
+    <div class="poster-inner">
+      <div class="brand">
+        <img src="/logo-de.jpg" alt="Dhairya Enterprises logo">
+        <div class="brand-name">
+          <h1>Dhairya Enterprises</h1>
+          <span>धैर्य एंटरप्राइजेज · Wholesaler &amp; Retailer</span>
+        </div>
+      </div>
+
+      <p class="tagline">Scan to Browse Our Catalogue &amp; Order on WhatsApp</p>
+
+      <div class="qr-frame">
+        <img src="/dhairya-qr.png" alt="QR Code to open Dhairya Enterprises online catalogue">
+      </div>
+
+      <div>
+        <span class="scan-pill">SCAN WITH PHONE CAMERA</span>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <strong>1. Scan QR</strong>
+          <span>Open catalogue</span>
+        </div>
+        <div class="step">
+          <strong>2. Add to Cart</strong>
+          <span>Pick sizes &amp; items</span>
+        </div>
+        <div class="step">
+          <strong>3. WhatsApp Order</strong>
+          <span>Instant booking</span>
+        </div>
+      </div>
+
+      <p class="cats">
+        Curtains · Bedsheets · Bedcovers · Cushion Covers · Sofas &amp; Repair · Blinds · Carpets · Mattresses · Mandap Cloth · Electric Decor · All Kinds of Uniforms
+      </p>
+
+      <div class="contact">
+        <div><strong>WhatsApp: +91 98193 63079</strong> · Delivery All Over India</div>
+        <div>B-432 Ground Floor, Mangaldas Market, Bldg. No. 6, Mumbai 400002</div>
+      </div>
+
+      <div class="url-note">https://dhairya-enterprises.agrawalanshul802.workers.dev</div>
+    </div>
+  </main>
+</body>
+</html>

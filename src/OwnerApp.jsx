@@ -626,6 +626,9 @@ export default function OwnerApp() {
         </nav>
 
         <div className="adm-sidebar-foot">
+          <a className="adm-store-link" href="/qr-poster.html" target="_blank" rel="noopener">
+            Shop QR Poster &#8599;
+          </a>
           <a className="adm-store-link" href="/" target="_blank" rel="noopener">
             View Storefront &#8599;
           </a>

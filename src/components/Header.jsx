@@ -109,7 +109,9 @@ export default function Header() {
               searchRef.current?.focus();
             }}
           >
-            &times;
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" />
+            </svg>
           </button>
         </label>
 
