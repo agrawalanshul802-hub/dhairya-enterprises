@@ -769,22 +769,35 @@ export default function OwnerApp() {
 
               <div className="adm-form-grid">
                 <label>
-                  Gallery Image
-                  <select
-                    value={formState.imgIdx}
-                    onChange={e => setFormState(p => ({ ...p, imgIdx: e.target.value }))}
-                  >
-                    {IMG.map((_, i) => (
-                      <option key={i} value={String(i)}>
-                        Gallery Image #{i + 1}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Upload Photo {supabaseSession ? '(Cloud Storage)' : '(Local)'}
+                  Product Photo {supabaseSession ? '(Cloud Storage)' : '(Local)'}
                   <input key={fileKey} type="file" accept="image/*" onChange={handleFileChange} />
                 </label>
+                {formState.customImg && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <img
+                      src={formState.customImg}
+                      alt="Product preview"
+                      style={{
+                        width: '72px',
+                        height: '72px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        border: '1px solid var(--adm-border)',
+                        background: '#fff'
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-danger adm-btn-sm"
+                      onClick={() => {
+                        setFormState(p => ({ ...p, customImg: '' }));
+                        setFileKey(k => k + 1);
+                      }}
+                    >
+                      Remove Photo
+                    </button>
+                  </div>
+                )}
               </div>
 
               <label className="adm-check">
