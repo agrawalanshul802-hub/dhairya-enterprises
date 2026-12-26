@@ -369,7 +369,22 @@ export function StoreProvider({ children }) {
       const item = products.find(p => p.id === id);
       if (!item) return;
       const opt = variantLabel ? ` (${variantLabel})` : '';
-      const msg = `Hello ${settings.brandName}, I want to enquire about ${item.name}${opt}.`;
+      const productUrl = `${window.location.origin}/?item=${encodeURIComponent(item.id)}`;
+      const priceLine = item.price
+        ? `*Price shown:* ₹${item.price}`
+        : item.fromPrice
+          ? `*Starting from:* ₹${item.fromPrice}`
+          : '*Price:* On enquiry';
+      const msg = [
+        `Hello ${settings.brandName},`,
+        `I would like to enquire about this product:`,
+        `*Product:* ${item.name}${opt}`,
+        `*Category:* ${item.category}`,
+        priceLine,
+        `*Product link:* ${productUrl}`,
+        ``,
+        `Please share availability, latest designs, and delivery details.`
+      ].join('\n');
       logLead('Enquiry', msg);
       openWhatsApp(getPhoneForItem(item, settings), msg);
     },

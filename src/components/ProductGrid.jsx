@@ -5,6 +5,7 @@ import ProductCard from './ProductCard.jsx';
 export default function ProductGrid() {
   const {
     products,
+    activeSection,
     activeCat,
     onlyPriced,
     setOnlyPriced,
@@ -25,8 +26,31 @@ export default function ProductGrid() {
   }`;
 
   const handleEnquireCategory = () => {
-    const label = activeCat === 'All' ? 'your catalogue' : `${activeCat} items`;
-    const msg = `Hello ${settings.brandName}, please share photos and prices for ${label}.`;
+    const scopeMap = {
+      all: 'Full Catalogue',
+      furnishing: 'Home & Decor',
+      events: 'Mandap & Uniforms',
+      tech: 'Mobile & Tech (Krishna Enterprises)'
+    };
+    const isSpecificCat = activeCat && activeCat !== 'All';
+    const focusLine = trimmedQuery
+      ? `*Looking for:* ${trimmedQuery}`
+      : isSpecificCat
+        ? `*Category:* ${activeCat}`
+        : `*Section:* ${scopeMap[activeSection] || 'Home & Decor, Uniforms & Events'}`;
+
+    const msg = [
+      `Hello ${settings.brandName},`,
+      `I am browsing your website and interested in:`,
+      focusLine,
+      isSpecificCat && trimmedQuery ? `*Category:* ${activeCat}` : '',
+      ``,
+      `Please share available photos, designs, and best wholesale/retail prices.`,
+      `Store: ${window.location.origin}/`
+    ]
+      .filter(Boolean)
+      .join('\n');
+
     logLead('Category Enquiry', msg);
     const isTech = ['Mobiles', 'Accessories', 'Computers', 'Services'].includes(activeCat);
     openWhatsApp(isTech ? settings.techPhone : settings.phone, msg);
