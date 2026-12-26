@@ -1630,6 +1630,18 @@
   .owner-stats {
     grid-template-columns: repeat(2, 1fr);
   }
+  .owner-card {
+    padding: 16px 14px 20px;
+  }
+  .owner-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .owner-tab {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
   .bulk-strip {
     padding: 28px 20px;
   }
@@ -1638,5 +1650,64 @@
   }
   .wa-fab {
     padding: 13px;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .drawer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-text strong {
+    font-size: 15px;
+  }
+  .header-inner {
+    min-height: 62px;
+    gap: 8px;
+  }
+  .main-nav {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .slide-copy h1,
+  .slide-copy h2 {
+    font-size: 1.75rem;
+  }
+  .slide-copy p {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .slide-actions .btn {
+    width: 100%;
+  }
+  .pin-form {
+    width: 100%;
+  }
+  .pin-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cat-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .product-card .card-action .btn {
+    font-size: 11.5px;
+    padding: 9px 8px;
+  }
+  .modal {
+    padding: 10px;
+  }
+  .modal-body {
+    padding: 18px 16px;
+  }
+  .pin-gate-row {
+    flex-direction: column;
+  }
+  .owner-form-actions .btn {
+    width: 100%;
   }
 }
