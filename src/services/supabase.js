@@ -115,16 +115,19 @@ export async function submitPublicLead({
   if (!client) return { ok: false, skipped: true };
 
   try {
-    const { error } = await client.from('orders_leads').insert([
-      {
-        type,
-        customer_name: customerName,
-        customer_phone: customerPhone,
-        address,
-        message,
-        estimated_total: Number(estimatedTotal) || 0
-      }
-    ]);
+    const payload = {
+      type,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      address,
+      message,
+      estimated_total: Number(estimatedTotal) || 0
+    };
+    const { error } = await client.from('orders_leads').insert([payload]);
+    if (!error) {
+      // Fire-and-forget instant alert (Telegram / Email via Edge Function)
+      client.functions.invoke('order-notify', { body: { record: payload } }).catch(() => {});
+    }
     return error ? { ok: false, error } : { ok: true };
   } catch (error) {
     return { ok: false, error };
