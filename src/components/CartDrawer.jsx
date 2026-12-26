@@ -25,11 +25,11 @@ export default function CartDrawer() {
 
   const handlePlaceOrder = () => {
     const cleanWho = who.trim();
-    const cleanPhone = cphone.trim();
+    const cleanPhone = cphone.replace(/\D/g, '');
     const cleanAddr = addr.trim();
 
-    if (!cartEntries.length || !cleanWho || !cleanAddr) {
-      setMsg('Add a product, your name, and delivery address first.');
+    if (!cartEntries.length || !cleanWho || !cleanAddr || cleanPhone.length < 10) {
+      setMsg('Please add a product, your name, 10-digit WhatsApp number, and delivery address.');
       return;
     }
 
@@ -191,7 +191,9 @@ export default function CartDrawer() {
             <input
               id="cphone"
               type="tel"
-              placeholder="Mobile number (optional)"
+              inputMode="numeric"
+              required
+              placeholder="WhatsApp Number (10 digits) *"
               value={cphone}
               onChange={e => setCphone(e.target.value)}
             />
