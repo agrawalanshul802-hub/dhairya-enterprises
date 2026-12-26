@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Dhairya Enterprises — Home Furnishing, Decor, Uniforms &amp; Catalogue</title>
+  <meta name="description" content="Dhairya Enterprises (धैर्य एंटरप्राइजेज), Mangaldas Market, Mumbai. Wholesaler &amp; retailer of curtains, bedsheets, sofas, carpets, mandap cloth, electric decoration &amp; uniforms. Delivery all over India. Order on WhatsApp.">
+  <meta property="og:title" content="Dhairya Enterprises — Wholesaler &amp; Retailer, Mumbai">
+  <meta property="og:description" content="Browse our catalogue and order directly on WhatsApp. Delivery all over India.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d103c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23f6c46d'%3EDE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top utility bar -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <span data-i18n="utilityLeft">Mangaldas Market, Mumbai 400002 &middot; Wholesaler &amp; Retailer</span>
+      <span class="utility-right">
+        <span data-i18n="utilityShip">Delivery All Over India</span>
+        <span class="dot" aria-hidden="true"></span>
+        <a href="#stores" data-i18n="contactLink">Contact</a>
+        <span class="dot" aria-hidden="true"></span>
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">हिन्दी</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- Sticky Marketplace Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Dhairya Enterprises home">
+        <span class="brand-mark" aria-hidden="true">DE</span>
+        <span class="brand-text">
+          <strong>Dhairya Enterprises</strong>
+          <small><span class="devanagari">धैर्य एंटरप्राइजेज</span> &middot; Mumbai</small>
+        </span>
+      </a>
+
+      <div class="store-switch" role="tablist" aria-label="Filter section">
+        <button class="switch-btn active" role="tab" aria-selected="true" data-section="all" data-i18n="tabAll">All</button>
+        <button class="switch-btn" role="tab" aria-selected="false" data-section="furnishing" data-i18n="tabHome">Home &amp; Decor</button>
+        <button class="switch-btn" role="tab" aria-selected="false" data-section="events" data-i18n="tabEvents">Mandap &amp; Uniforms</button>
+        <button class="switch-btn" role="tab" aria-selected="false" data-section="tech" data-i18n="tabTech">Mobile &amp; Tech</button>
+      </div>
+
+      <label class="search-wrap" aria-label="Search catalogue">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="q" type="search" placeholder="Search curtains, bedsheets, sofa, mandap, uniforms..." autocomplete="off">
+        <button type="button" id="clearSearch" class="clear-btn" aria-label="Clear search" hidden>&times;</button>
+      </label>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="openWishlist" type="button" aria-label="Open saved items">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 20.5s-7.5-4.6-9.5-9.2A5.3 5.3 0 0 1 12 6.8a5.3 5.3 0 0 1 9.5 4.5c-2 4.6-9.5 9.2-9.5 9.2z"></path>
+          </svg>
+          <span class="action-label" data-i18n="savedLabel">Saved</span>
+          <span class="badge" id="wishCount">0</span>
+        </button>
+
+        <button class="icon-btn cart-trigger" id="openCart" type="button" aria-label="Open cart">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 7h15l-1.5 9h-12z"></path>
+            <path d="M6 7L5 3H2"></path>
+            <circle cx="9" cy="20" r="1.4"></circle>
+            <circle cx="18" cy="20" r="1.4"></circle>
+          </svg>
+          <span class="action-label" data-i18n="cartLabel">Cart</span>
+          <span class="badge badge-gold" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid hero-grid-main">
+          <article class="hero-card hero-dhairya">
+            <div class="hero-copy">
+              <span class="eyebrow">धैर्य एंटरप्राइजेज &middot; Wholesaler &amp; Retailer</span>
+              <h1 data-i18n="heroTitle">Quality you trust. Service you deserve.</h1>
+              <p data-i18n="heroDesc">Sofas, curtains, bedsheets, bedcovers, carpets, mattresses, mandap cloth, electric decoration &amp; all kinds of uniforms. Catalogue &amp; instant WhatsApp ordering with delivery all over India.</p>
+              <div class="hero-cta-row">
+                <a class="btn btn-gold" href="#catalog" data-i18n="heroBtn">Browse Catalogue</a>
+                <a class="hero-link" href="#bulk" data-i18n="bulkLink">Wholesale / Bulk Quote &rarr;</a>
+              </div>
+            </div>
+            <div class="hero-media" id="heroMediaD" aria-hidden="true"></div>
+          </article>
+
+          <article class="hero-card hero-side">
+            <div class="hero-copy">
+              <span class="eyebrow eyebrow-light">Direct WhatsApp Order</span>
+              <h2 data-i18n="sideTitle">Order in 2 taps &amp; get delivery poore India mein</h2>
+              <p data-i18n="sideDesc">Select your items, add to cart, and send your order straight to our Mangaldas Market counter on WhatsApp.</p>
+              <div class="hero-cta-row">
+                <button class="btn btn-white" type="button" id="heroWaBtn" data-i18n="sideBtn">Chat on WhatsApp</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Trust Strip + Pincode Check -->
+        <div class="trust-bar">
+          <div class="trust-strip" aria-label="Store highlights">
+            <div class="trust-item">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3z"></path><path d="M14 10h4l3 3v4h-7"></path><circle cx="7.5" cy="18" r="1.5"></circle><circle cx="17.5" cy="18" r="1.5"></circle></svg>
+              <div><strong data-i18n="trust1T">Delivery All Over India</strong><span data-i18n="trust1S">Dispatched from Mumbai</span></div>
+            </div>
+            <div class="trust-item">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <div><strong data-i18n="trust2T">Wholesale &amp; Retail</strong><span data-i18n="trust2S">Competitive market prices</span></div>
+            </div>
+            <div class="trust-item">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg>
+              <div><strong data-i18n="trust3T">WhatsApp Catalogue</strong><span data-i18n="trust3S">Instant reply &amp; booking</span></div>
+            </div>
+          </div>
+
+          <form class="pincode-form" id="pinForm">
+            <label for="pinInput" class="sr-only">Check delivery pincode</label>
+            <input id="pinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode">
+            <button type="submit" class="btn btn-outline" data-i18n="checkBtn">Check</button>
+            <span id="pinResult" class="pin-result" role="status"></span>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Bubbles -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="catHeading">Shop by category</h2>
+            <span class="section-sub" data-i18n="catSub">Tap any category to filter the catalogue</span>
+          </div>
+        </div>
+        <div class="cat-bubbles" id="catBubbles" role="list"></div>
+      </div>
+    </section>
+
+    <!-- Full Catalogue -->
+    <section class="section catalog-section" id="catalog">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div>
+            <h2 id="catalogTitle">Product Catalogue</h2>
+            <p class="section-sub" id="catalogMeta">Showing all items from Dhairya Enterprises</p>
+          </div>
+          <div class="toolbar-controls">
+            <label class="filter-check">
+              <input type="checkbox" id="pricedOnly">
+              <span data-i18n="readyOnly">Fixed price only</span>
+            </label>
+            <label class="sort-wrap">
+              <span class="sr-only">Sort products</span>
+              <select id="sortSelect" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="enquiry">Enquiry Items First</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="product-grid" id="list"></div>
+      </div>
+    </section>
+
+    <!-- Wholesale & Bulk Banner -->
+    <section class="section" id="bulk">
+      <div class="container">
+        <div class="bulk-banner">
+          <div class="bulk-copy">
+            <span class="eyebrow" data-i18n="bulkEyebrow">Wholesale &amp; Bulk Orders</span>
+            <h2 data-i18n="bulkTitle">Need mandap cloth, uniforms or bulk home furnishings?</h2>
+            <p data-i18n="bulkDesc">Hotels, schools, offices, wedding decorators and retailers get direct Mangaldas Market wholesale rates with pan-India dispatch.</p>
+          </div>
+          <form class="bulk-form" id="bulkForm">
+            <input type="text" id="bulkName" placeholder="Your name or business" required>
+            <input type="text" id="bulkNeed" placeholder="Items &amp; approx. quantity (e.g. 50 uniforms)" required>
+            <button type="submit" class="btn btn-gold" data-i18n="bulkBtn">Send Quote on WhatsApp</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Locations Footer -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="whyHeading">Why Dhairya Enterprises</h2>
+            <span class="section-sub" data-i18n="whySub">Quality products · Competitive prices · Customer satisfaction</span>
+          </div>
+        </div>
+        <div class="highlight-grid">
+          <article class="highlight-card">
+            <strong data-i18n="hl1T">Direct Market Rates</strong>
+            <p data-i18n="hl1D">Buy single pieces for your home or wholesale lots for events, offices and hotels straight from Mangaldas Market.</p>
+          </article>
+          <article class="highlight-card">
+            <strong data-i18n="hl2T">Custom Sizes &amp; Repair</strong>
+            <p data-i18n="hl2D">Tailored curtains, blinds, uniforms (all kinds) and complete sofa repairing with new fabric &amp; foam.</p>
+          </article>
+          <article class="highlight-card">
+            <strong data-i18n="hl3T">Sister Counter: Mobile &amp; Tech</strong>
+            <p data-i18n="hl3D">Krishna Enterprises (Lohar Chawl) handles new mobiles, accessories, computers, repairing, recharge &amp; money transfer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="stores">
+    <div class="container footer-grid">
+      <div class="footer-store">
+        <span class="store-tag tag-d">Main Store &middot; Wholesaler &amp; Retailer</span>
+        <h3><span class="devanagari">धैर्य एंटरप्राइजेज</span> &mdash; Dhairya Enterprises</h3>
+        <p id="footerAddress">B-432 Ground Floor, Mangaldas Market, Bldg. No. 6, Mumbai 400002</p>
+        <p class="footer-meta">Email: <a id="footerEmail" href="mailto:dhairyauniform@gmail.com">dhairyauniform@gmail.com</a> &middot; Mon&ndash;Sat</p>
+        <p class="footer-meta">Other numbers: +91 88985 59956 &middot; +91 80975 15377 &middot; +91 81691 45500</p>
+        <div class="footer-links">
+          <a id="footerPhoneLink" href="tel:+919819363079">+91 98193 63079</a>
+          <a id="footerWaLink" href="https://wa.me/919819363079" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Mangaldas+Market+Bldg+No+6+Mumbai+400002" target="_blank" rel="noopener">Directions &rarr;</a>
+        </div>
+      </div>
+
+      <div class="footer-store">
+        <span class="store-tag tag-k">Sister Counter &middot; Mobile Service Center</span>
+        <h3>Krishna Enterprises</h3>
+        <p>34, Kitchen Garden Lane (Lohar Chawl), Mangaldas Market, Mumbai 400002</p>
+        <p class="footer-meta">Email: <a href="mailto:akibhavna@gmail.com">akibhavna@gmail.com</a></p>
+        <p class="footer-meta">Mobiles, accessories, laptop/PC, repairing, recharge &amp; money transfer</p>
+        <div class="footer-links">
+          <a href="tel:+919892331703">+91 98923 31703</a>
+          <a href="tel:+918369559911">+91 83695 59911</a>
+          <a href="https://wa.me/919892331703" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; Dhairya Enterprises &middot; Delivery all over India</span>
+      <div class="footer-bottom-right">
+        <a href="#top" data-i18n="backTop">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a id="wa" class="wa-fab" href="https://wa.me/919819363079" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+      <path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.4.1 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A11.9 11.9 0 0 0 12 24c6.6 0 12-5.4 12-12 0-3.2-1.3-6.2-3.5-8.5zM12 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.8-.9-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"></path>
+    </svg>
+    <span id="waLabel">WhatsApp Order</span>
+  </a>
+
+  <!-- Shared Backdrop -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Product Quick-View Modal -->
+  <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" hidden>
+    <div class="modal-card">
+      <button type="button" class="close-btn modal-close" id="closeModal" aria-label="Close product details">&times;</button>
+      <div class="modal-media">
+        <img id="modalImg" src="" alt="">
+      </div>
+      <div class="modal-body">
+        <div class="product-meta">
+          <span class="store-tag" id="modalStoreTag"></span>
+          <span class="product-cat" id="modalCat"></span>
+        </div>
+        <h2 id="modalTitle"></h2>
+        <div class="modal-price" id="modalPrice"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+
+        <div class="variant-group" id="variantGroup" hidden>
+          <span class="variant-label" id="variantLabel">Select option</span>
+          <div class="variant-options" id="variantOptions"></div>
+        </div>
+
+        <p class="moq-note" id="modalMoq"></p>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 data-i18n="yourCart">Your Cart</h2>
+      <button class="close-btn" type="button" id="closeCart" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartLines"></div>
+    <div class="drawer-foot">
+      <div class="cart-summary">
+        <span data-i18n="totalLabel">Estimated Total</span>
+        <strong id="cartTotal">&#8377;0</strong>
+      </div>
+      <p class="shipping-note" data-i18n="shippingNote">Pan-India shipping confirmed on WhatsApp based on pincode &amp; quantity.</p>
+      <div class="checkout-fields">
+        <input id="who" type="text" placeholder="Your name">
+        <input id="phoneInput" type="tel" placeholder="Mobile number (optional)">
+        <textarea id="addr" rows="2" placeholder="Delivery address with pincode"></textarea>
+      </div>
+      <button class="btn btn-whatsapp btn-block" type="button" id="sendOrder">Order on WhatsApp</button>
+      <p class="status-msg" id="msg" role="status"></p>
+    </div>
+  </aside>
+
+  <!-- Slide-out Wishlist Drawer -->
+  <aside class="drawer" id="wishDrawer" aria-label="Saved items" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 data-i18n="savedItems">Saved Items</h2>
+      <button class="close-btn" type="button" id="closeWish" aria-label="Close saved items">&times;</button>
+    </div>
+    <div class="drawer-body" id="wishLines"></div>
+  </aside>
+
+  <!-- Owner Panel Modal (Single Admin Dashboard) -->
+  <div class="modal" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerHeading" aria-hidden="true" hidden>
+    <div class="owner-card">
+      <div class="owner-head">
+        <div>
+          <h2 id="ownerHeading">Dhairya Enterprises &mdash; Owner Panel</h2>
+          <p class="section-sub">Manage catalogue, prices, WhatsApp orders &amp; store settings</p>
+        </div>
+        <button type="button" class="close-btn" id="closeOwner" aria-label="Close owner panel">&times;</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div class="owner-login" id="ownerLogin">
+        <form id="ownerPinForm" class="pin-gate-form">
+          <label for="ownerPinInput"><strong>Enter Owner PIN</strong></label>
+          <p class="section-sub">Default PIN: <code>1234</code> (you can change it in Settings)</p>
+          <div class="pin-gate-row">
+            <input type="password" id="ownerPinInput" placeholder="Enter PIN" required autocomplete="off">
+            <button type="submit" class="btn btn-primary">Unlock Panel</button>
+          </div>
+          <p class="status-msg" id="ownerPinMsg" role="status"></p>
+        </form>
+      </div>
+
+      <!-- Authenticated Owner Workspace -->
+      <div class="owner-body" id="ownerBody" hidden>
+        <div class="owner-stats" id="ownerStats"></div>
+
+        <div class="owner-tabs" role="tablist">
+          <button type="button" class="owner-tab active" data-otab="products">Products</button>
+          <button type="button" class="owner-tab" data-otab="add">+ Add Product</button>
+          <button type="button" class="owner-tab" data-otab="leads">Orders &amp; Leads</button>
+          <button type="button" class="owner-tab" data-otab="settings">Settings &amp; Backup</button>
+        </div>
+
+        <!-- Tab: Products List -->
+        <div class="owner-pane" id="pane-products">
+          <div class="owner-table-wrap">
+            <table class="owner-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Section</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ownerProductRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab: Add / Edit Product -->
+        <div class="owner-pane" id="pane-add" hidden>
+          <form id="productForm" class="owner-form">
+            <input type="hidden" id="pfId">
+            <div class="form-row">
+              <label>Product name *
+                <input type="text" id="pfName" required placeholder="e.g. Velvet Sofa Cover">
+              </label>
+              <label>Category *
+                <input type="text" id="pfCategory" required placeholder="e.g. Home, Furniture, Events, Uniforms">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Section *
+                <select id="pfSection">
+                  <option value="furnishing">Home &amp; Decor</option>
+                  <option value="events">Mandap &amp; Uniforms</option>
+                  <option value="tech">Mobile &amp; Tech (Krishna Counter)</option>
+                </select>
+              </label>
+              <label>Price (₹, leave 0 for Enquiry)
+                <input type="number" id="pfPrice" min="0" value="0">
+              </label>
+              <label>Starting From (₹, optional)
+                <input type="number" id="pfFrom" min="0" value="0">
+              </label>
+            </div>
+            <label>Description
+              <textarea id="pfDesc" rows="2" placeholder="Short details about fabric, size, or service"></textarea>
+            </label>
+            <label>Wholesale / MOQ note
+              <input type="text" id="pfMoq" placeholder="e.g. Bulk rate available on 10+ pcs">
+            </label>
+            <div class="form-row">
+              <label>Choose existing image
+                <select id="pfImgIdx"></select>
+              </label>
+              <label>Or upload new photo
+                <input type="file" id="pfImgFile" accept="image/*">
+              </label>
+            </div>
+            <div class="form-check-row">
+              <label class="filter-check">
+                <input type="checkbox" id="pfInStock" checked>
+                <span>In stock (visible for order/enquiry)</span>
+              </label>
+            </div>
+            <div class="owner-form-actions">
+              <button type="submit" class="btn btn-primary" id="pfSubmit">Save Product</button>
+              <button type="button" class="btn btn-outline" id="pfCancel">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab: Orders & Leads Log -->
+        <div class="owner-pane" id="pane-leads" hidden>
+          <div class="pane-head-row">
+            <span class="section-sub">Orders &amp; bulk enquiries placed from this browser</span>
+            <button type="button" class="btn btn-outline" id="clearLeads">Clear Log</button>
+          </div>
+          <div id="ownerLeadsList" class="leads-list"></div>
+        </div>
+
+        <!-- Tab: Settings & Backup -->
+        <div class="owner-pane" id="pane-settings" hidden>
+          <form id="settingsForm" class="owner-form">
+            <div class="form-row">
+              <label>Primary WhatsApp Number (with 91)
+                <input type="text" id="stPhone" required placeholder="919819363079">
+              </label>
+              <label>Store Email
+                <input type="email" id="stEmail" required placeholder="dhairyauniform@gmail.com">
+              </label>
+            </div>
+            <label>Store Address
+              <input type="text" id="stAddress" required>
+            </label>
+            <label>Change Owner Panel PIN
+              <input type="text" id="stPin" minlength="4" maxlength="12" placeholder="1234">
+            </label>
+            <div class="owner-form-actions">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+              <button type="button" class="btn btn-outline" id="exportProductsCsv">Export Products (Excel CSV)</button>
+              <button type="button" class="btn btn-outline" id="exportLeadsCsv">Export Orders &amp; Leads (Excel CSV)</button>
+              <button type="button" class="btn btn-outline" id="exportData">Export JSON Backup</button>
+              <label class="btn btn-outline" style="cursor:pointer">
+                Import JSON
+                <input type="file" id="importData" accept="application/json" hidden>
+              </label>
+              <button type="button" class="btn btn-danger" id="resetCatalog">Reset Default Catalogue</button>
+            </div>
+            <p class="section-sub" style="margin-top:8px">Both CSV buttons open directly in Microsoft Excel &amp; Google Sheets. To connect the live Supabase cloud database, see <code>SETUP_FULLSTACK.md</code> and paste your keys into <code>supabase-config.js</code>.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="supabase-config.js"></script>
+  <script src="images.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
