@@ -32,7 +32,15 @@ export default function Header() {
   return (
     <header className="site-header" id="top">
       <div className="container header-inner">
-        <a className="brand" href="#top" aria-label="Dhairya Enterprises home">
+        <a
+          className="brand"
+          href="#top"
+          aria-label="Dhairya Enterprises home"
+          onClick={e => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        >
           <img
             className="brand-logo-img"
             src="/logo-de.jpg"

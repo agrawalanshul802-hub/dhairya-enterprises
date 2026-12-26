@@ -79,7 +79,15 @@ export default function Footer() {
 
       <div className="container footer-bottom">
         <span>&copy; Dhairya Enterprises · Mumbai 400002</span>
-        <a href="#top">{t('backTop')}</a>
+        <a
+          href="#top"
+          onClick={e => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        >
+          {t('backTop')}
+        </a>
       </div>
     </footer>
   );
