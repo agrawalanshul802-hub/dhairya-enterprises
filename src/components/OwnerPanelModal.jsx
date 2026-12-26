@@ -4,10 +4,13 @@ import { DEFAULT_SETTINGS, SECTION_LABELS } from '../data/catalog.js';
 import { IMG } from '../data/images.js';
 import {
   deleteProductSupabase,
+  fetchLeadsSupabase,
   isSupabaseEnabled,
   saveSettingsSupabase,
   signInOwnerSupabase,
   signOutOwnerSupabase,
+  updateLeadStatusSupabase,
+  uploadProductImageSupabase,
   upsertProductSupabase
 } from '../services/supabase.js';
 import {
@@ -78,6 +81,24 @@ export default function OwnerPanelModal() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authStatus, setAuthStatus] = useState('');
+  const [remoteLeads, setRemoteLeads] = useState([]);
+  const [loadingLeads, setLoadingLeads] = useState(false);
+
+  const loadCloudLeads = async () => {
+    if (!supabaseSession) return;
+    setLoadingLeads(true);
+    const res = await fetchLeadsSupabase();
+    if (res.ok) {
+      setRemoteLeads(res.leads);
+    }
+    setLoadingLeads(false);
+  };
+
+  useEffect(() => {
+    if (ownerOpen && ownerUnlocked && supabaseSession) {
+      loadCloudLeads();
+    }
+  }, [ownerOpen, ownerUnlocked, supabaseSession]);
 
   useEffect(() => {
     if (ownerOpen) {
@@ -214,9 +235,18 @@ export default function OwnerPanelModal() {
     showToast('Product deleted');
   };
 
-  const handleImageFileChange = e => {
+  const handleImageFileChange = async e => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (supabaseSession) {
+      showToast('Uploading photo to cloud...');
+      const uploaded = await uploadProductImageSupabase(file);
+      if (uploaded.ok && uploaded.url) {
+        setFormState(prev => ({ ...prev, customImg: uploaded.url }));
+        showToast('Photo uploaded — click Save Product');
+        return;
+      }
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setFormState(prev => ({ ...prev, customImg: String(reader.result || '') }));
@@ -316,7 +346,7 @@ export default function OwnerPanelModal() {
   };
 
   const handleExportLeadsCSV = () => {
-    exportLeadsCSV(leads);
+    exportLeadsCSV(supabaseSession ? remoteLeads : leads);
     showToast('Orders & leads exported for Excel');
   };
 
@@ -486,7 +516,7 @@ export default function OwnerPanelModal() {
                 </div>
                 <div className="stat-box">
                   <strong>
-                    <CountUp to={leads.length} trigger="load" duration={0.8} />
+                    <CountUp to={supabaseSession ? remoteLeads.length : leads.length} trigger="load" duration={0.8} />
                   </strong>
                   <span>Orders / Leads</span>
                 </div>
@@ -839,28 +869,69 @@ export default function OwnerPanelModal() {
                 <div className="owner-pane" id="pane-leads">
                   <div className="pane-head-row">
                     <span className="catalog-sub">
-                      Orders &amp; enquiries placed from this browser
+                      {supabaseSession
+                        ? 'Live cloud orders & enquiries from all customers'
+                        : 'Orders & enquiries placed from this browser (Sign in to Supabase for all customers)'}
                     </span>
-                    <button
-                      type="button"
-                      className="btn btn-outline-dark"
-                      id="clearLeads"
-                      onClick={clearLeads}
-                    >
-                      Clear Log
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      {supabaseSession ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark"
+                          onClick={loadCloudLeads}
+                          disabled={loadingLeads}
+                        >
+                          {loadingLeads ? 'Refreshing...' : 'Refresh'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark"
+                          id="clearLeads"
+                          onClick={clearLeads}
+                        >
+                          Clear Log
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div id="ownerLeadsList" className="leads-list">
-                    {leads.length === 0 ? (
+                    {(supabaseSession ? remoteLeads : leads).length === 0 ? (
                       <div className="drawer-empty">
-                        No orders or enquiries logged in this browser yet.
+                        {supabaseSession
+                          ? 'No cloud orders or enquiries yet.'
+                          : 'No orders or enquiries logged in this browser yet.'}
                       </div>
                     ) : (
-                      leads.map(lead => (
+                      (supabaseSession ? remoteLeads : leads).map(lead => (
                         <div className="lead-card" key={lead.id}>
                           <div className="lead-card-head">
                             <strong>{lead.type}</strong>
-                            <span>{lead.time}</span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                              <span>{lead.time}</span>
+                              {lead.remote && (
+                                <select
+                                  aria-label="Order status"
+                                  value={lead.status || 'New'}
+                                  onChange={async e => {
+                                    const nextStatus = e.target.value;
+                                    const res = await updateLeadStatusSupabase(lead.id, nextStatus);
+                                    if (res.ok) {
+                                      setRemoteLeads(prev =>
+                                        prev.map(l => (l.id === lead.id ? { ...l, status: nextStatus } : l))
+                                      );
+                                      showToast(`Marked as ${nextStatus}`);
+                                    }
+                                  }}
+                                  style={{ padding: '2px 6px', fontSize: '11.5px', borderRadius: '4px' }}
+                                >
+                                  <option value="New">New</option>
+                                  <option value="Confirmed">Confirmed</option>
+                                  <option value="Dispatched">Dispatched</option>
+                                  <option value="Closed">Closed</option>
+                                </select>
+                              )}
+                            </span>
                           </div>
                           <pre>{lead.text}</pre>
                         </div>

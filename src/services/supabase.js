@@ -60,8 +60,23 @@ function mapRemoteSettings(row, localSettings = {}) {
     techPhone: row.tech_phone || base.techPhone,
     email: row.email || base.email,
     address: row.address || base.address,
-    // supabase/schema.sql settings table intentionally has no pin column; preserve local PIN
-    pin: localSettings.pin || base.pin || DEFAULT_SETTINGS.pin
+    // Keep local SHA-256 passcode hash; never overwrite with empty or legacy plaintext
+    pinHash: localSettings.pinHash || base.pinHash || DEFAULT_SETTINGS.pinHash
+  };
+}
+
+function mapRemoteLead(row) {
+  return {
+    id: row.id,
+    time: row.created_at ? new Date(row.created_at).toLocaleString('en-IN') : '',
+    type: row.type || 'Enquiry',
+    customerName: row.customer_name || '',
+    customerPhone: row.customer_phone || '',
+    address: row.address || '',
+    estimatedTotal: Number(row.estimated_total) || 0,
+    status: row.status || 'New',
+    text: row.message || '',
+    remote: true
   };
 }
 
@@ -71,17 +86,17 @@ export async function fetchPublicCatalog(localSettings = {}) {
 
   try {
     const [{ data: prodRows, error: prodErr }, { data: settingsRow, error: settingsErr }] = await Promise.all([
-      client.from('products').select('*').order('id'),
+      client.from('products').select('*').order('created_at', { ascending: false }),
       client.from('settings').select('*').eq('id', 1).single()
     ]);
 
-    if (prodErr || !Array.isArray(prodRows) || prodRows.length === 0) {
+    if (prodErr && settingsErr) {
       return null;
     }
 
     return {
-      products: prodRows.map(mapRemoteProduct),
-      settings: settingsErr ? mapRemoteSettings(null, localSettings) : mapRemoteSettings(settingsRow, localSettings)
+      products: !prodErr && Array.isArray(prodRows) ? prodRows.map(mapRemoteProduct) : null,
+      settings: !settingsErr ? mapRemoteSettings(settingsRow, localSettings) : null
     };
   } catch {
     return null;
@@ -111,6 +126,59 @@ export async function submitPublicLead({
       }
     ]);
     return error ? { ok: false, error } : { ok: true };
+  } catch (error) {
+    return { ok: false, error };
+  }
+}
+
+export async function fetchLeadsSupabase() {
+  const client = getSupabaseClient();
+  if (!client) return { ok: false, leads: [] };
+  const session = await getSupabaseSession();
+  if (!session) return { ok: false, leads: [] };
+
+  try {
+    const { data, error } = await client
+      .from('orders_leads')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error || !Array.isArray(data)) return { ok: false, error, leads: [] };
+    return { ok: true, leads: data.map(mapRemoteLead) };
+  } catch (error) {
+    return { ok: false, error, leads: [] };
+  }
+}
+
+export async function updateLeadStatusSupabase(id, status) {
+  const client = getSupabaseClient();
+  if (!client) return { ok: false, skipped: true };
+  const session = await getSupabaseSession();
+  if (!session) return { ok: false, skipped: true };
+
+  const { error } = await client
+    .from('orders_leads')
+    .update({ status })
+    .eq('id', id);
+  return error ? { ok: false, error } : { ok: true };
+}
+
+export async function uploadProductImageSupabase(file) {
+  const client = getSupabaseClient();
+  if (!client || !file) return { ok: false, skipped: true };
+  const session = await getSupabaseSession();
+  if (!session) return { ok: false, skipped: true };
+
+  try {
+    const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await client.storage.from('product-images').upload(path, file, {
+      cacheControl: '3600',
+      upsert: false
+    });
+    if (error) return { ok: false, error };
+    const { data } = client.storage.from('product-images').getPublicUrl(path);
+    return data?.publicUrl ? { ok: true, url: data.publicUrl } : { ok: false };
   } catch (error) {
     return { ok: false, error };
   }

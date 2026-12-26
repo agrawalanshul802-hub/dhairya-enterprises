@@ -99,7 +99,7 @@ export function StoreProvider({ children }) {
 
     fetchPublicCatalog(loadSettings()).then(remote => {
       if (!active || !remote) return;
-      if (Array.isArray(remote.products) && remote.products.length > 0) {
+      if (Array.isArray(remote.products)) {
         setProducts(remote.products);
         saveProducts(remote.products);
       }
