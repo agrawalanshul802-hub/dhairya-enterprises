@@ -34,10 +34,17 @@ export default function Header() {
       <div className="container header-inner">
         <a className="brand" href="#top" aria-label="Dhairya Enterprises home">
           <img
-            className="brand-wordmark"
-            src="/logo-wordmark.jpg"
-            alt="Dhairya Enterprises"
+            className="brand-logo-img"
+            src="/logo-de.jpg"
+            alt=""
+            aria-hidden="true"
           />
+          <span className="brand-text">
+            <strong>DHAIRYA</strong>
+            <small>
+              <span className="devanagari">धैर्य</span> Enterprises
+            </small>
+          </span>
         </a>
 
         <nav className="main-nav" role="tablist" aria-label="Store sections">
