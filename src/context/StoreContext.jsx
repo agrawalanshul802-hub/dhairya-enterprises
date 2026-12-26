@@ -132,7 +132,7 @@ export function StoreProvider({ children }) {
     initialUrlHandledRef.current = true;
 
     if (window.location.hash === '#owner') {
-      setOwnerOpen(true);
+      window.location.replace('/owner.html');
       return;
     }
 
@@ -146,10 +146,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     const onHashChange = () => {
       if (window.location.hash === '#owner') {
-        setQuickViewId(null);
-        setCartOpen(false);
-        setWishOpen(false);
-        setOwnerOpen(true);
+        window.location.replace('/owner.html');
       }
     };
     window.addEventListener('hashchange', onHashChange);
