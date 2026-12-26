@@ -1,47 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../context/StoreContext.jsx';
-import { IMG } from '../data/images.js';
 import { openWhatsApp } from '../utils/export.js';
 import BlurText from './reactbits/BlurText.jsx';
-import GlareHover from './reactbits/GlareHover.jsx';
-import StarBorder from './reactbits/StarBorder.jsx';
 
 const SLIDES = [
   {
     id: 'slide-home',
     bgClass: 'slide-home',
-    kicker: 'DHAIRYA ENTERPRISES · MANGALDAS MARKET',
+    kicker: 'Dhairya Enterprises · Mangaldas Market',
     titleKey: 'slide1T',
     descKey: 'slide1D',
     ctaKey: 'shopNow',
     targetSection: 'furnishing',
     secondaryType: 'whatsapp',
-    images: [0, 1, 5, 9],
-    single: false
+    image: '/hero-home.jpg'
   },
   {
     id: 'slide-events',
     bgClass: 'slide-events',
-    kicker: 'WHOLESALE & BULK ORDERS',
+    kicker: 'Wholesale & Bulk Orders',
     titleKey: 'slide2T',
     descKey: 'slide2D',
     ctaKey: 'exploreEvents',
     targetSection: 'events',
     secondaryType: 'bulk',
-    images: [10, 11, 12, 7],
-    single: false
+    image: '/hero-events.jpg'
   },
   {
     id: 'slide-tech',
     bgClass: 'slide-tech',
-    kicker: 'SISTER COUNTER · LOHAR CHAWL',
+    kicker: 'Sister Counter · Lohar Chawl',
     titleKey: 'slide3T',
     descKey: 'slide3D',
     ctaKey: 'exploreTech',
     targetSection: 'tech',
     secondaryType: null,
-    images: [13],
-    single: true
+    image: '/hero-tech.jpg'
   }
 ];
 
@@ -54,7 +48,7 @@ export default function HeroSlider() {
     window.clearInterval(timerRef.current);
     timerRef.current = window.setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % SLIDES.length);
-    }, 5000);
+    }, 6500);
   }, []);
 
   useEffect(() => {
@@ -88,6 +82,13 @@ export default function HeroSlider() {
         >
           {SLIDES.map((slide, idx) => (
             <div key={slide.id} className={`hero-slide ${slide.bgClass}`}>
+              <img
+                className="hero-bg-img"
+                src={slide.image}
+                alt=""
+                loading={idx === 0 ? 'eager' : 'lazy'}
+              />
+              <div className="hero-scrim" aria-hidden="true" />
               <div className="container slide-inner">
                 <div className="slide-copy">
                   <span className="slide-kicker">{slide.kicker}</span>
@@ -98,28 +99,22 @@ export default function HeroSlider() {
                       trigger="load"
                       animateBy="words"
                       direction="top"
-                      delay={80}
-                      stepDuration={0.32}
-                      blur={8}
-                      distance={24}
+                      delay={60}
+                      stepDuration={0.28}
+                      blur={6}
+                      distance={14}
                       className="slide-title"
                     />
                   </div>
                   <p>{t(slide.descKey)}</p>
                   <div className="slide-actions">
-                    <StarBorder
+                    <button
                       type="button"
                       className="btn btn-dark"
-                      backgroundColor="#282c3f"
-                      textColor="#ffffff"
-                      borderColor="transparent"
-                      color="#ff3f6c"
-                      trailColor="#ffffff"
-                      radius={4}
                       onClick={() => handleSectionJump(slide.targetSection)}
                     >
                       {t(slide.ctaKey)}
-                    </StarBorder>
+                    </button>
 
                     {slide.secondaryType === 'whatsapp' && (
                       <button
@@ -138,26 +133,6 @@ export default function HeroSlider() {
                       </a>
                     )}
                   </div>
-                </div>
-
-                <div
-                  className={`slide-collage${slide.single ? ' slide-collage-single' : ''}`}
-                  aria-hidden="true"
-                >
-                  {slide.images.map(imgIdx => (
-                    <GlareHover
-                      key={imgIdx}
-                      width="100%"
-                      height="auto"
-                      glareColor="#ffffff"
-                      glareOpacity={0.24}
-                      borderRadius="8px"
-                      background="#ffffff"
-                      className="hero-glare-frame"
-                    >
-                      <img src={IMG[imgIdx]} alt="" />
-                    </GlareHover>
-                  ))}
                 </div>
               </div>
             </div>

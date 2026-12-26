@@ -45,8 +45,8 @@ export default function ProductCard({ item }) {
           width="100%"
           height="100%"
           glareColor="#ffffff"
-          glareOpacity={0.22}
-          borderRadius="4px"
+          glareOpacity={0.1}
+          borderRadius="6px"
           background="transparent"
         >
           <img src={getImgSrc(item)} alt={item.name} loading="lazy" />

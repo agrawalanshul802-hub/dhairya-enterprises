@@ -29,7 +29,7 @@ export default function ValueStrip() {
       <SpotlightCard
         className="value-bar"
         theme="light"
-        spotlightColor="#ff3f6c"
+        spotlightColor="#a88346"
         intensity={0.12}
         borderGlow={0.45}
         grain={0}

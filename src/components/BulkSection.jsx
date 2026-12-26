@@ -32,7 +32,7 @@ export default function BulkSection() {
             <DotGrid
               baseColor="#ffffff"
               opacity={0.14}
-              activeColor="#ff3f6c"
+              activeColor="#a88346"
               dotSize={3}
               gap={24}
             />
@@ -71,7 +71,7 @@ export default function BulkSection() {
             <StarBorder
               type="submit"
               className="btn btn-pink"
-              backgroundColor="#ff3f6c"
+              backgroundColor="#641c34"
               textColor="#ffffff"
               borderColor="transparent"
               color="#ffffff"

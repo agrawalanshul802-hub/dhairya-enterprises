@@ -18,9 +18,9 @@ export default function CategoryGrid() {
                 key={cat}
                 className={`cat-card${isActive ? ' active' : ''}`}
                 theme="light"
-                spotlightColor="#ff3f6c"
-                intensity={0.12}
-                borderGlow={0.45}
+                spotlightColor="#a88346"
+                intensity={0.08}
+                borderGlow={0.25}
                 grain={0}
                 role="listitem"
               >

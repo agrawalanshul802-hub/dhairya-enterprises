@@ -18,11 +18,11 @@ export default function App() {
   return (
     <div className="app-shell">
       <ClickSpark
-        sparkColor="#ff3f6c"
-        sparkSize={8}
-        sparkRadius={16}
-        sparkCount={6}
-        duration={320}
+        sparkColor="#a88346"
+        sparkSize={5}
+        sparkRadius={12}
+        sparkCount={5}
+        duration={280}
       >
         <AnnouncementBar />
         <Header />
