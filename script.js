@@ -663,8 +663,31 @@ function renderModalVariantState() {
     ? `<button type="button" class="btn btn-pink btn-block" id="modalAddBtn">${t('addToCart')} — ₹${finalPrice}</button>`
     : `<button type="button" class="btn btn-pink btn-block" id="modalEnqBtn">${t('enquireWa')}</button>`;
   const secondaryBtn = `<button type="button" class="btn btn-outline-dark btn-block" data-wish="${item.id}">${isSaved ? 'SAVED IN WISHLIST' : 'WISHLIST'}</button>`;
+  const shareBtn = `<button type="button" class="btn btn-outline-dark btn-block" id="modalShareBtn">SHARE PRODUCT LINK</button>`;
 
-  $('modalActions').innerHTML = primaryBtn + secondaryBtn;
+  $('modalActions').innerHTML = primaryBtn + secondaryBtn + shareBtn;
+
+  const shareEl = $('modalShareBtn');
+  if (shareEl) {
+    shareEl.onclick = async () => {
+      const url = `${window.location.origin}${window.location.pathname}?item=${encodeURIComponent(item.id)}`;
+      const shareText = `${item.name} — Dhairya Enterprises`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareText, text: shareText, url });
+          return;
+        } catch {
+          // fall back to clipboard
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Product link copied!');
+      } catch {
+        openWA(getPhoneForItem(item), `${shareText}\n${url}`);
+      }
+    };
+  }
 
   const addBtn = $('modalAddBtn');
   if (addBtn) {
@@ -1105,6 +1128,29 @@ $('sendOrder').addEventListener('click', () => {
   openWA(settings.phone, text);
 });
 
+// Copy formatted order quote (handy for wholesale buyers)
+$('copyQuote').addEventListener('click', async () => {
+  const entries = Object.values(cart).filter(e => getItem(e.id));
+  if (!entries.length) {
+    $('msg').textContent = 'Add a product to your bag first.';
+    return;
+  }
+  const lines = entries.map(e => {
+    const item = getItem(e.id);
+    const opt = e.variant ? ` (${e.variant})` : '';
+    return `${item.name}${opt} x ${e.qty} = Rs ${e.price * e.qty}`;
+  });
+  const total = entries.reduce((sum, e) => sum + e.price * e.qty, 0);
+  const quote = `Quote — ${settings.brandName}\n${lines.join('\n')}\nEstimated Total: Rs ${total} + shipping\nWhatsApp: +${settings.phone}`;
+  try {
+    await navigator.clipboard.writeText(quote);
+    $('msg').textContent = '';
+    showToast('Order quote copied!');
+  } catch {
+    $('msg').textContent = 'Could not copy automatically — please use WhatsApp order.';
+  }
+});
+
 // Bulk quote form
 $('bulkForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -1297,3 +1343,9 @@ startSlider();
 applyLanguage();
 syncSectionTabs();
 renderAll();
+
+// Support shareable product links (?item=p1)
+const sharedItemId = new URLSearchParams(window.location.search).get('item');
+if (sharedItemId && getItem(sharedItemId)) {
+  openQuickView(sharedItemId);
+}
