@@ -1,6 +1,14 @@
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../context/StoreContext.jsx';
 import { openWhatsApp } from '../utils/export.js';
 import ProductCard from './ProductCard.jsx';
+
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Recommended' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'enquiry', label: 'Enquiry Items First' }
+];
 
 export default function ProductGrid() {
   const {
@@ -20,6 +28,26 @@ export default function ProductGrid() {
   } = useStore();
 
   const trimmedQuery = searchQuery.trim();
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
+
+  useEffect(() => {
+    if (!sortOpen) return undefined;
+    const onOutside = e => {
+      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') setSortOpen(false);
+    };
+    document.addEventListener('pointerdown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sortOpen]);
+
+  const activeSortLabel = SORT_OPTIONS.find(o => o.value === sortBy)?.label || 'Recommended';
   const title = activeCat === 'All' ? 'Product Catalogue' : activeCat;
   const metaText = `${filteredProducts.length} item${filteredProducts.length === 1 ? '' : 's'} shown${
     trimmedQuery ? ` for "${trimmedQuery}"` : ''
@@ -79,17 +107,50 @@ export default function ProductGrid() {
               />
               <span>{t('readyOnly')}</span>
             </label>
-            <select
-              id="sortSelect"
-              aria-label="Sort products"
-              value={sortBy}
-              onChange={e => setSortBy(e.target.value)}
-            >
-              <option value="featured">Sort by: Recommended</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="enquiry">Enquiry Items First</option>
-            </select>
+            <div className="sort-dd" ref={sortRef}>
+              <button
+                type="button"
+                id="sortSelect"
+                className={`sort-dd-trigger${sortOpen ? ' open' : ''}`}
+                aria-label="Sort products"
+                aria-haspopup="listbox"
+                aria-expanded={sortOpen}
+                onClick={() => setSortOpen(v => !v)}
+              >
+                <span className="sort-dd-prefix">Sort by:</span>
+                <strong>{activeSortLabel}</strong>
+                <svg className="sort-dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              {sortOpen && (
+                <ul className="sort-dd-menu" role="listbox" aria-label="Sort options">
+                  {SORT_OPTIONS.map(opt => {
+                    const selected = opt.value === sortBy;
+                    return (
+                      <li key={opt.value} role="option" aria-selected={selected}>
+                        <button
+                          type="button"
+                          className={`sort-dd-opt${selected ? ' selected' : ''}`}
+                          onClick={() => {
+                            setSortBy(opt.value);
+                            setSortOpen(false);
+                          }}
+                        >
+                          <span>{opt.label}</span>
+                          {selected && (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
 

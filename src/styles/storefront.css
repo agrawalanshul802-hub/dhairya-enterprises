@@ -686,15 +686,93 @@
   cursor: pointer;
 }
 
-.catalog-controls select {
+/* Custom Warm Editorial Sort Dropdown */
+.sort-dd {
+  position: relative;
+}
+
+.sort-dd-trigger {
   height: 38px;
-  padding: 0 12px;
-  border: 1px solid #d4d5d9;
-  border-radius: 4px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
   background: #fff;
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sort-dd-trigger:hover,
+.sort-dd-trigger.open {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(100, 28, 52, 0.08);
+}
+
+.sort-dd-prefix {
+  color: var(--subtle);
+  font-weight: 500;
+}
+
+.sort-dd-trigger strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sort-dd-chev {
+  color: var(--muted);
+  margin-left: 2px;
+  transition: transform 0.18s ease;
+}
+
+.sort-dd-trigger.open .sort-dd-chev {
+  transform: rotate(180deg);
+}
+
+.sort-dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  z-index: 30;
+}
+
+.sort-dd-opt {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sort-dd-opt:hover {
+  background: var(--surface-alt);
+}
+
+.sort-dd-opt.selected {
+  background: var(--pink-soft);
+  color: var(--pink);
+  font-weight: 600;
 }
 
 /* Myntra-Style Product Grid */
