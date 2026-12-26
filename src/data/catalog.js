@@ -12,14 +12,14 @@ export const DEFAULT_SETTINGS = {
 
 // Categories displayed on the storefront even when no products are added yet
 export const DEFAULT_CATEGORIES = [
-  { name: 'Home', section: 'furnishing', imgIdx: 0 },
-  { name: 'Furniture', section: 'furnishing', imgIdx: 5 },
-  { name: 'Events', section: 'events', imgIdx: 10 },
-  { name: 'Uniforms', section: 'events', imgIdx: 12 },
-  { name: 'Mobiles', section: 'tech', imgIdx: 13 },
-  { name: 'Accessories', section: 'tech', imgIdx: 14 },
-  { name: 'Computers', section: 'tech', imgIdx: 15 },
-  { name: 'Services', section: 'tech', imgIdx: 13 }
+  { name: 'Home', section: 'furnishing', image: '/cat-home.jpg', imgIdx: 0 },
+  { name: 'Furniture', section: 'furnishing', image: '/cat-furniture.jpg', imgIdx: 5 },
+  { name: 'Events', section: 'events', image: '/cat-events.jpg', imgIdx: 10 },
+  { name: 'Uniforms', section: 'events', image: '/cat-uniforms.jpg', imgIdx: 12 },
+  { name: 'Mobiles', section: 'tech', image: '/cat-mobiles.jpg', imgIdx: 13 },
+  { name: 'Accessories', section: 'tech', image: '/cat-accessories.jpg', imgIdx: 14 },
+  { name: 'Computers', section: 'tech', image: '/cat-computers.jpg', imgIdx: 15 },
+  { name: 'Services', section: 'tech', image: '/cat-services.jpg', imgIdx: 13 }
 ];
 
 // Default items removed for now — owner can add real items anytime via #owner

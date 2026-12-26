@@ -14,11 +14,13 @@ export default function CategoryGrid() {
           {sectionCategories.map(cat => {
             const sample = cat === 'All' ? null : scopedProducts.find(p => p.category === cat);
             const defaultMeta = cat === 'All' ? null : DEFAULT_CATEGORIES.find(c => c.name === cat);
-            const thumbSrc = sample
-              ? getImgSrc(sample)
-              : defaultMeta
-                ? IMG[defaultMeta.imgIdx]
-                : null;
+            const thumbSrc = defaultMeta?.image
+              ? defaultMeta.image
+              : sample
+                ? getImgSrc(sample)
+                : defaultMeta
+                  ? IMG[defaultMeta.imgIdx]
+                  : null;
             const isActive = cat === activeCat;
 
             return (
