@@ -5,15 +5,26 @@ import SpotlightCard from './reactbits/SpotlightCard.jsx';
 
 export default function CategoryGrid() {
   const { lang, t, scopedProducts, sectionCategories, activeCat, setActiveCat, getImgSrc } = useStore();
+  const displayCats = sectionCategories.filter(cat => cat !== 'All');
 
   return (
     <section className="section">
       <div className="container">
-        <h2 className="section-heading">{t('catHeading')}</h2>
+        <div className="cat-section-head">
+          <h2 className="section-heading">{t('catHeading')}</h2>
+          <button
+            type="button"
+            className={`cat-all-link${activeCat === 'All' ? ' active' : ''}`}
+            onClick={() => setActiveCat('All')}
+          >
+            {lang === 'hi' ? 'सभी देखें' : 'View all'}
+          </button>
+        </div>
+
         <div className="cat-cards" id="catBubbles" role="list">
-          {sectionCategories.map(cat => {
-            const sample = cat === 'All' ? null : scopedProducts.find(p => p.category === cat);
-            const defaultMeta = cat === 'All' ? null : DEFAULT_CATEGORIES.find(c => c.name === cat);
+          {displayCats.map(cat => {
+            const sample = scopedProducts.find(p => p.category === cat);
+            const defaultMeta = DEFAULT_CATEGORIES.find(c => c.name === cat);
             const thumbSrc = defaultMeta?.image
               ? defaultMeta.image
               : sample
@@ -38,14 +49,17 @@ export default function CategoryGrid() {
                   type="button"
                   className="cat-card-btn"
                   aria-pressed={isActive}
-                  onClick={() => setActiveCat(cat)}
+                  onClick={() => {
+                    setActiveCat(cat);
+                    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
                 >
                   {thumbSrc ? (
                     <div className="cat-card-img">
                       <img src={thumbSrc} alt={cat} />
                     </div>
                   ) : (
-                    <div className="cat-card-img cat-card-all">{lang === 'hi' ? 'सभी' : 'ALL'}</div>
+                    <div className="cat-card-img cat-card-all">{cat}</div>
                   )}
                   <span className="cat-card-label">{cat}</span>
                 </button>
