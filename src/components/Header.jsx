@@ -33,15 +33,11 @@ export default function Header() {
     <header className="site-header" id="top">
       <div className="container header-inner">
         <a className="brand" href="#top" aria-label="Dhairya Enterprises home">
-          <span className="brand-mark" aria-hidden="true">
-            DE
-          </span>
-          <span className="brand-text">
-            <strong>DHAIRYA</strong>
-            <small>
-              <span className="devanagari">धैर्य</span> Enterprises
-            </small>
-          </span>
+          <img
+            className="brand-wordmark"
+            src="/logo-wordmark.jpg"
+            alt="Dhairya Enterprises"
+          />
         </a>
 
         <nav className="main-nav" role="tablist" aria-label="Store sections">

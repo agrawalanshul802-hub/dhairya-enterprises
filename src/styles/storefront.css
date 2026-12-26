@@ -51,13 +51,14 @@
   border-color: #fff;
 }
 
-/* Sticky Myntra-Style Header */
+/* Sticky Warm Editorial Header */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: #faf8f4;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(36, 29, 28, 0.04);
 }
 
 .header-inner {
@@ -70,9 +71,16 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   flex: none;
+}
+
+.brand-wordmark {
+  height: 54px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .brand-mark {
@@ -1670,6 +1678,9 @@
 }
 
 @media (max-width: 480px) {
+  .brand-wordmark {
+    height: 44px;
+  }
   .brand-text strong {
     font-size: 15px;
   }
