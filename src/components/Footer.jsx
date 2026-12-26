@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="site-footer" id="stores">
       <div className="container footer-grid">
         <div className="footer-col">
-          <h4>DHAIRYA ENTERPRISES</h4>
+          <h3>Dhairya Enterprises</h3>
           <p className="footer-dev">
             <span className="devanagari">धैर्य एंटरप्राइजेज</span> · Wholesaler &amp; Retailer
           </p>
@@ -48,7 +48,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4>KRISHNA ENTERPRISES (SISTER COUNTER)</h4>
+          <h3>Krishna Enterprises (Sister Counter)</h3>
           <p className="footer-dev">Mobile Service Center · Accessories &amp; Computers</p>
           <p>34, Kitchen Garden Lane (Lohar Chawl), Mangaldas Market, Mumbai 400002</p>
           <p>
@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col footer-promises">
-          <h4>STORE PROMISE</h4>
+          <h3>Store Promise</h3>
           <ul>
             <li>Quality you trust, service you deserve</li>
             <li>Direct Mangaldas Market pricing</li>

@@ -92,20 +92,37 @@ export default function HeroSlider() {
               <div className="container slide-inner">
                 <div className="slide-copy">
                   <span className="slide-kicker">{slide.kicker}</span>
-                  <div role="heading" aria-level={idx === 0 ? 1 : 2}>
-                    <BlurText
-                      key={`${slide.id}-${lang}`}
-                      text={t(slide.titleKey)}
-                      trigger="load"
-                      animateBy="words"
-                      direction="top"
-                      delay={60}
-                      stepDuration={0.28}
-                      blur={6}
-                      distance={14}
-                      className="slide-title"
-                    />
-                  </div>
+                  {idx === 0 ? (
+                    <h1>
+                      <BlurText
+                        key={`${slide.id}-${lang}`}
+                        text={t(slide.titleKey)}
+                        trigger="load"
+                        animateBy="words"
+                        direction="top"
+                        delay={60}
+                        stepDuration={0.28}
+                        blur={6}
+                        distance={14}
+                        className="slide-title"
+                      />
+                    </h1>
+                  ) : (
+                    <h2>
+                      <BlurText
+                        key={`${slide.id}-${lang}`}
+                        text={t(slide.titleKey)}
+                        trigger="load"
+                        animateBy="words"
+                        direction="top"
+                        delay={60}
+                        stepDuration={0.28}
+                        blur={6}
+                        distance={14}
+                        className="slide-title"
+                      />
+                    </h2>
+                  )}
                   <p>{t(slide.descKey)}</p>
                   <div className="slide-actions">
                     <button
