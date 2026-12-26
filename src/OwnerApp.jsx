@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS, SECTION_LABELS } from './data/catalog.js';
+import { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS, SECTION_LABELS } from './data/catalog.js';
 import { IMG } from './data/images.js';
 import {
   loadLeads,
@@ -67,8 +67,14 @@ export default function OwnerApp() {
   const [checking, setChecking] = useState(false);
 
   const [activeTab, setActiveTab] = useState('products');
-  const [formState, setFormState] = useState(EMPTY_FORM);
+  const [formState, setFormState] = useState({ ...EMPTY_FORM, category: DEFAULT_CATEGORIES[0].name });
+  const [customCatMode, setCustomCatMode] = useState(false);
   const [fileKey, setFileKey] = useState(0);
+
+  const categoryOptions = [...new Set([
+    ...DEFAULT_CATEGORIES.map(c => c.name),
+    ...products.map(p => p.category).filter(Boolean)
+  ])];
 
   const [stPhone, setStPhone] = useState(settings.phone || DEFAULT_SETTINGS.phone);
   const [stEmail, setStEmail] = useState(settings.email || DEFAULT_SETTINGS.email);
@@ -233,7 +239,8 @@ export default function OwnerApp() {
   };
 
   const resetForm = () => {
-    setFormState(EMPTY_FORM);
+    setFormState({ ...EMPTY_FORM, category: DEFAULT_CATEGORIES[0].name });
+    setCustomCatMode(false);
     setFileKey(k => k + 1);
   };
 
@@ -251,6 +258,7 @@ export default function OwnerApp() {
       customImg: item.customImg || '',
       inStock: item.inStock !== false
     });
+    setCustomCatMode(!categoryOptions.includes(item.category));
     setActiveTab('add');
   };
 
@@ -669,13 +677,42 @@ export default function OwnerApp() {
                 </label>
                 <label>
                   Category *
-                  <input
-                    type="text"
-                    required
-                    placeholder="Home, Furniture, Events, Uniforms..."
-                    value={formState.category}
-                    onChange={e => setFormState(p => ({ ...p, category: e.target.value }))}
-                  />
+                  <select
+                    required={!customCatMode}
+                    value={customCatMode ? '__custom__' : formState.category}
+                    onChange={e => {
+                      const val = e.target.value;
+                      if (val === '__custom__') {
+                        setCustomCatMode(true);
+                        setFormState(p => ({ ...p, category: '' }));
+                      } else {
+                        setCustomCatMode(false);
+                        const meta = DEFAULT_CATEGORIES.find(c => c.name === val);
+                        setFormState(p => ({
+                          ...p,
+                          category: val,
+                          section: meta ? meta.section : p.section
+                        }));
+                      }
+                    }}
+                  >
+                    {categoryOptions.map(cat => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                    <option value="__custom__">+ Custom category...</option>
+                  </select>
+                  {customCatMode && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Type new category name"
+                      value={formState.category}
+                      onChange={e => setFormState(p => ({ ...p, category: e.target.value }))}
+                      style={{ marginTop: '6px' }}
+                    />
+                  )}
                 </label>
               </div>
 
