@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS, SECTION_LABELS } from './data/catalog.js';
+import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, SECTION_LABELS } from './data/catalog.js';
 import { IMG } from './data/images.js';
 import {
-  loadLeads,
   loadProducts,
   loadSettings,
-  saveLeads,
   saveProducts,
   saveSettings
 } from './services/storage.js';
@@ -15,7 +13,6 @@ import {
   fetchPublicCatalog,
   getSupabaseClient,
   getSupabaseSession,
-  isSupabaseEnabled,
   saveSettingsSupabase,
   signInOwnerSupabase,
   signOutOwnerSupabase,
@@ -31,19 +28,11 @@ import {
   parseCatalogueJSON
 } from './utils/export.js';
 import { compressImageToWebP } from './utils/imageCompress.js';
-import {
-  INACTIVITY_MS,
-  clearLockState,
-  getLockRemainingSeconds,
-  hashPasscode,
-  recordFailedAttempt,
-  verifyPasscode
-} from './utils/security.js';
 
 const EMPTY_FORM = {
   id: '',
   name: '',
-  category: '',
+  category: DEFAULT_CATEGORIES[0].name,
   section: 'furnishing',
   price: '0',
   fromPrice: '0',
@@ -58,64 +47,59 @@ const EMPTY_FORM = {
 export default function OwnerApp() {
   const [products, setProducts] = useState(() => loadProducts());
   const [settings, setSettings] = useState(() => loadSettings());
-  const [leads, setLeads] = useState(() => loadLeads());
   const [remoteLeads, setRemoteLeads] = useState([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
-  const [unlocked, setUnlocked] = useState(false);
-  const [passInput, setPassInput] = useState('');
-  const [loginMsg, setLoginMsg] = useState('');
-  const [lockSeconds, setLockSeconds] = useState(() => getLockRemainingSeconds());
-  const [checking, setChecking] = useState(false);
+  const [session, setSession] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   const [activeTab, setActiveTab] = useState('products');
-  const [formState, setFormState] = useState({ ...EMPTY_FORM, category: DEFAULT_CATEGORIES[0].name });
+  const [formState, setFormState] = useState(EMPTY_FORM);
   const [customCatMode, setCustomCatMode] = useState(false);
   const [fileKey, setFileKey] = useState(0);
+
+  const [stPhone, setStPhone] = useState(settings.phone || DEFAULT_SETTINGS.phone);
+  const [stEmail, setStEmail] = useState(settings.email || DEFAULT_SETTINGS.email);
+  const [stAddress, setStAddress] = useState(settings.address || DEFAULT_SETTINGS.address);
+  const [toast, setToast] = useState('');
 
   const categoryOptions = [...new Set([
     ...DEFAULT_CATEGORIES.map(c => c.name),
     ...products.map(p => p.category).filter(Boolean)
   ])];
 
-  const [stPhone, setStPhone] = useState(settings.phone || DEFAULT_SETTINGS.phone);
-  const [stEmail, setStEmail] = useState(settings.email || DEFAULT_SETTINGS.email);
-  const [stAddress, setStAddress] = useState(settings.address || DEFAULT_SETTINGS.address);
-  const [stNewPass, setStNewPass] = useState('');
-
-  const [supabaseSession, setSupabaseSession] = useState(null);
-  const [checkingSession, setCheckingSession] = useState(isSupabaseEnabled());
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authMsg, setAuthMsg] = useState('');
-  const [toast, setToast] = useState('');
-
-  const supabaseEnabled = isSupabaseEnabled();
-
   const showToast = useCallback(message => {
     setToast(message);
     window.clearTimeout(window.__deAdmToast);
-    window.__deAdmToast = window.setTimeout(() => setToast(''), 2400);
+    window.__deAdmToast = window.setTimeout(() => setToast(''), 2500);
   }, []);
 
   const getImgSrc = item => item.customImg || IMG[item.imgIdx] || IMG[0];
 
-  // Sync localStorage
   useEffect(() => saveProducts(products), [products]);
   useEffect(() => saveSettings(settings), [settings]);
-  useEffect(() => saveLeads(leads), [leads]);
 
-  // Keep settings form in sync
   useEffect(() => {
     setStPhone(settings.phone || DEFAULT_SETTINGS.phone);
     setStEmail(settings.email || DEFAULT_SETTINGS.email);
     setStAddress(settings.address || DEFAULT_SETTINGS.address);
   }, [settings]);
 
-  // Supabase initial catalog & session
+  // Restore Supabase session & load live catalog once
   useEffect(() => {
-    if (!supabaseEnabled) return undefined;
     let active = true;
+
+    getSupabaseSession()
+      .then(s => {
+        if (active) setSession(s);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
 
     fetchPublicCatalog(loadSettings()).then(remote => {
       if (!active || !remote) return;
@@ -123,22 +107,15 @@ export default function OwnerApp() {
       if (remote.settings) setSettings(remote.settings);
     });
 
-    getSupabaseSession()
-      .then(session => {
-        if (active) setSupabaseSession(session);
-      })
-      .finally(() => {
-        if (active) setCheckingSession(false);
-      });
-
     const client = getSupabaseClient();
     const { data: sub } = client
-      ? client.auth.onAuthStateChange((event, session) => {
+      ? client.auth.onAuthStateChange((event, nextSession) => {
           if (!active) return;
           if (event === 'SIGNED_OUT') {
-            setSupabaseSession(null);
-          } else if (session) {
-            setSupabaseSession(session);
+            setSession(null);
+            setRemoteLeads([]);
+          } else if (nextSession) {
+            setSession(nextSession);
           }
           setCheckingSession(false);
         })
@@ -148,107 +125,43 @@ export default function OwnerApp() {
       active = false;
       sub?.subscription?.unsubscribe?.();
     };
-  }, [supabaseEnabled]);
+  }, []);
 
   const loadCloudLeads = useCallback(async () => {
-    if (!supabaseSession) return;
+    if (!session) return;
     setLoadingLeads(true);
     const res = await fetchLeadsSupabase();
     if (res.ok) setRemoteLeads(res.leads);
     setLoadingLeads(false);
-  }, [supabaseSession]);
+  }, [session]);
 
   useEffect(() => {
-    if (unlocked && supabaseSession) loadCloudLeads();
-  }, [unlocked, supabaseSession, loadCloudLeads]);
+    if (session) loadCloudLeads();
+  }, [session, loadCloudLeads]);
 
-  // Lockout countdown
-  useEffect(() => {
-    if (unlocked || lockSeconds <= 0) return undefined;
-    const t = window.setInterval(() => {
-      const rem = getLockRemainingSeconds();
-      setLockSeconds(rem);
-      if (rem <= 0) setLoginMsg('');
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [unlocked, lockSeconds]);
-
-  // Auto-lock after 10 min idle
-  useEffect(() => {
-    if (!unlocked) return undefined;
-    let timer = window.setTimeout(() => {
-      setUnlocked(false);
-      setLoginMsg('Session locked due to inactivity.');
-    }, INACTIVITY_MS);
-
-    const reset = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        setUnlocked(false);
-        setLoginMsg('Session locked due to inactivity.');
-      }, INACTIVITY_MS);
-    };
-
-    window.addEventListener('pointerdown', reset);
-    window.addEventListener('keydown', reset);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('pointerdown', reset);
-      window.removeEventListener('keydown', reset);
-    };
-  }, [unlocked]);
-
-  const handleUnlock = async e => {
+  const handleSignIn = async e => {
     e.preventDefault();
-    const rem = getLockRemainingSeconds();
-    if (rem > 0) {
-      setLockSeconds(rem);
-      setLoginMsg(`Too many wrong attempts. Try again in ${rem}s.`);
-      return;
-    }
-
-    setChecking(true);
+    setLoginError('');
+    setSigningIn(true);
     try {
-      const ok = await verifyPasscode(passInput, settings.pinHash);
-      if (ok) {
-        clearLockState();
-        setLockSeconds(0);
-        setUnlocked(true);
-        setPassInput('');
-        setLoginMsg('');
-      } else {
-        const res = recordFailedAttempt();
-        setPassInput('');
-        if (res.lockedSeconds > 0) {
-          setLockSeconds(res.lockedSeconds);
-          setLoginMsg(`Too many wrong attempts. Locked for ${res.lockedSeconds}s.`);
-        } else {
-          setLoginMsg(`Wrong passcode. ${res.attemptsLeft} attempt${res.attemptsLeft === 1 ? '' : 's'} left.`);
-        }
+      const res = await signInOwnerSupabase(authEmail.trim(), authPassword);
+      if (!res.ok) {
+        setLoginError(res.error || 'Wrong email or password.');
+        return;
       }
+      setSession(res.session);
+      setAuthPassword('');
+      showToast('Signed in — Live Cloud connected');
     } finally {
-      setChecking(false);
+      setSigningIn(false);
     }
   };
 
-  const handleCloudSignIn = async e => {
-    e.preventDefault();
-    setAuthMsg('');
-    const res = await signInOwnerSupabase(authEmail.trim(), authPassword);
-    if (!res.ok) {
-      setAuthMsg(res.error || 'Sign-in failed');
-      return;
-    }
-    setSupabaseSession(res.session);
-    setAuthPassword('');
-    showToast('Supabase Cloud connected');
-  };
-
-  const handleCloudSignOut = async () => {
+  const handleSignOut = async () => {
     await signOutOwnerSupabase();
-    setSupabaseSession(null);
+    setSession(null);
     setRemoteLeads([]);
-    showToast('Signed out from cloud');
+    showToast('Signed out');
   };
 
   const resetForm = () => {
@@ -278,81 +191,111 @@ export default function OwnerApp() {
 
   const handleToggleStock = async item => {
     const updated = { ...item, inStock: !item.inStock };
-    setProducts(prev => prev.map(p => (p.id === item.id ? updated : p)));
-    if (supabaseSession) {
-      const res = await upsertProductSupabase(updated);
-      if (!res.ok) {
-        showToast(`Cloud sync failed: ${res.error?.message || 'Try signing in again'}`);
-        return;
-      }
-      showToast(updated.inStock ? 'Live: Marked In Stock' : 'Live: Marked Out of Stock');
+    const res = await upsertProductSupabase(updated);
+    if (!res.ok) {
+      showToast(`Sync failed: ${res.error?.message || 'Please try again'}`);
       return;
     }
-    showToast('Saved locally — connect Cloud Sync to update live site');
+    setProducts(prev => prev.map(p => (p.id === item.id ? updated : p)));
+    showToast(updated.inStock ? 'Live: In Stock' : 'Live: Hidden');
   };
 
   const handleDelete = async id => {
-    setProducts(prev => prev.filter(p => p.id !== id));
-    if (supabaseSession) {
-      const res = await deleteProductSupabase(id);
-      if (!res.ok) {
-        showToast(`Cloud delete failed: ${res.error?.message || 'Try signing in again'}`);
-        return;
-      }
-      showToast('Deleted live from storefront');
+    const res = await deleteProductSupabase(id);
+    if (!res.ok) {
+      showToast(`Delete failed: ${res.error?.message || 'Please try again'}`);
       return;
     }
-    showToast('Deleted locally — connect Cloud Sync to update live site');
+    setProducts(prev => prev.filter(p => p.id !== id));
+    showToast('Deleted live from storefront');
   };
 
   const handleFileChange = async e => {
     const rawFile = e.target.files?.[0];
     if (!rawFile) return;
+    showToast('Compressing & uploading photo...');
     const file = await compressImageToWebP(rawFile);
-    if (supabaseSession) {
-      showToast('Compressing & uploading WebP photo...');
-      const up = await uploadProductImageSupabase(file);
-      if (up.ok && up.url) {
-        setFormState(prev => ({ ...prev, customImg: up.url }));
-        showToast('WebP photo uploaded');
-        return;
-      }
+    const up = await uploadProductImageSupabase(file);
+    if (up.ok && up.url) {
+      setFormState(prev => ({ ...prev, customImg: up.url }));
+      showToast('Photo uploaded');
+      return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setFormState(prev => ({ ...prev, customImg: String(reader.result || '') }));
-      showToast('Photo compressed & ready');
-    };
-    reader.readAsDataURL(file);
+    showToast('Photo upload failed — please try again');
   };
 
   const handleExtraFilesChange = async e => {
     const picked = [...(e.target.files || [])].slice(0, 3);
     if (!picked.length) return;
-    showToast('Compressing extra photos...');
+    showToast('Compressing & uploading extra photos...');
     const urls = [];
     for (const rawFile of picked) {
       const file = await compressImageToWebP(rawFile);
-      if (supabaseSession) {
-        const up = await uploadProductImageSupabase(file);
-        if (up.ok && up.url) {
-          urls.push(up.url);
-          continue;
-        }
-      }
-      const dataUrl = await new Promise(resolve => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result || ''));
-        r.onerror = () => resolve('');
-        r.readAsDataURL(file);
-      });
-      if (dataUrl) urls.push(dataUrl);
+      const up = await uploadProductImageSupabase(file);
+      if (up.ok && up.url) urls.push(up.url);
+    }
+    if (!urls.length) {
+      showToast('Upload failed — please try again');
+      return;
     }
     setFormState(prev => ({
       ...prev,
       extraImages: [...(prev.extraImages || []), ...urls].slice(0, 3)
     }));
-    showToast(`${urls.length} extra photo${urls.length === 1 ? '' : 's'} added`);
+    showToast(`${urls.length} extra photo${urls.length === 1 ? '' : 's'} uploaded`);
+  };
+
+  const handleSaveProduct = async e => {
+    e.preventDefault();
+    const editId = formState.id;
+    const data = {
+      id: editId || `p-${Date.now()}`,
+      name: formState.name.trim(),
+      category: formState.category.trim(),
+      section: formState.section,
+      price: Number(formState.price) || 0,
+      fromPrice: Number(formState.fromPrice) || 0,
+      desc: formState.desc.trim(),
+      moq: formState.moq.trim(),
+      imgIdx: Number(formState.imgIdx) || 0,
+      customImg: formState.customImg || '',
+      extraImages: Array.isArray(formState.extraImages) ? formState.extraImages.slice(0, 3) : [],
+      inStock: Boolean(formState.inStock)
+    };
+
+    const res = await upsertProductSupabase(data);
+    if (!res.ok) {
+      showToast(`Publish failed: ${res.error?.message || 'Check your connection'}`);
+      return;
+    }
+
+    if (editId) {
+      setProducts(prev => prev.map(p => (p.id === editId ? { ...p, ...data } : p)));
+      showToast('Updated live on storefront!');
+    } else {
+      setProducts(prev => [data, ...prev]);
+      showToast('Published live to storefront!');
+    }
+
+    resetForm();
+    setActiveTab('products');
+  };
+
+  const handleSaveSettings = async e => {
+    e.preventDefault();
+    const nextSettings = {
+      ...settings,
+      phone: cleanPhoneDigits(stPhone) || DEFAULT_SETTINGS.phone,
+      email: stEmail.trim() || DEFAULT_SETTINGS.email,
+      address: stAddress.trim() || DEFAULT_SETTINGS.address
+    };
+    const res = await saveSettingsSupabase(nextSettings);
+    if (!res.ok) {
+      showToast(`Settings update failed: ${res.error?.message || 'Please try again'}`);
+      return;
+    }
+    setSettings(nextSettings);
+    showToast('Store settings published live');
   };
 
   const handlePrintLead = lead => {
@@ -420,75 +363,6 @@ export default function OwnerApp() {
     win.document.close();
   };
 
-  const handleSaveProduct = async e => {
-    e.preventDefault();
-    const editId = formState.id;
-    const data = {
-      id: editId || `p-${Date.now()}`,
-      name: formState.name.trim(),
-      category: formState.category.trim(),
-      section: formState.section,
-      price: Number(formState.price) || 0,
-      fromPrice: Number(formState.fromPrice) || 0,
-      desc: formState.desc.trim(),
-      moq: formState.moq.trim(),
-      imgIdx: Number(formState.imgIdx) || 0,
-      customImg: formState.customImg || '',
-      extraImages: Array.isArray(formState.extraImages) ? formState.extraImages.slice(0, 3) : [],
-      inStock: Boolean(formState.inStock)
-    };
-
-    if (editId) {
-      setProducts(prev => prev.map(p => (p.id === editId ? { ...p, ...data } : p)));
-    } else {
-      setProducts(prev => [data, ...prev]);
-    }
-
-    if (supabaseSession) {
-      const res = await upsertProductSupabase(data);
-      if (!res.ok) {
-        showToast(`Cloud publish failed: ${res.error?.message || 'Check Cloud Sync login'}`);
-        return;
-      }
-      showToast(editId ? 'Updated live on storefront!' : 'Published live to storefront!');
-    } else {
-      showToast('Saved locally — sign in to Cloud Sync to publish live');
-    }
-    resetForm();
-    setActiveTab('products');
-  };
-
-  const handleSaveSettings = async e => {
-    e.preventDefault();
-    const newPass = stNewPass.trim();
-    if (newPass && newPass.length < 6) {
-      showToast('New passcode must be at least 6 characters');
-      return;
-    }
-
-    const nextSettings = {
-      ...settings,
-      phone: cleanPhoneDigits(stPhone) || DEFAULT_SETTINGS.phone,
-      email: stEmail.trim() || DEFAULT_SETTINGS.email,
-      address: stAddress.trim() || DEFAULT_SETTINGS.address,
-      pinHash: newPass ? await hashPasscode(newPass) : settings.pinHash
-    };
-    delete nextSettings.pin;
-
-    setSettings(nextSettings);
-    setStNewPass('');
-    if (supabaseSession) {
-      const res = await saveSettingsSupabase(nextSettings);
-      if (!res.ok) {
-        showToast(`Cloud settings failed: ${res.error?.message || 'Try signing in again'}`);
-        return;
-      }
-      showToast(newPass ? 'Settings & passcode updated live' : 'Settings published live');
-    } else {
-      showToast('Saved locally — connect Cloud Sync to update live site');
-    }
-  };
-
   const handleExportJSON = () => {
     const safe = { ...settings };
     delete safe.pin;
@@ -501,14 +375,21 @@ export default function OwnerApp() {
     const file = input.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = parseCatalogueJSON(String(reader.result || ''));
-        if (Array.isArray(parsed?.products)) setProducts(parsed.products);
-        if (parsed?.settings && typeof parsed.settings === 'object') {
-          setSettings(prev => ({ ...prev, ...parsed.settings }));
+        if (Array.isArray(parsed?.products)) {
+          for (const item of parsed.products) {
+            await upsertProductSupabase(item);
+          }
+          setProducts(parsed.products);
         }
-        showToast('Backup imported');
+        if (parsed?.settings && typeof parsed.settings === 'object') {
+          const merged = { ...settings, ...parsed.settings };
+          await saveSettingsSupabase(merged);
+          setSettings(merged);
+        }
+        showToast('Backup imported live');
       } catch {
         showToast('Invalid JSON file');
       } finally {
@@ -518,12 +399,20 @@ export default function OwnerApp() {
     reader.readAsText(file);
   };
 
-  const activeLeads = supabaseSession ? remoteLeads : leads;
-  const fixedCount = products.filter(p => p.price > 0).length;
-  const outCount = products.filter(p => !p.inStock).length;
+  if (checkingSession) {
+    return (
+      <div className="adm-login-page">
+        <div className="adm-login-card" style={{ textAlign: 'center' }}>
+          <p style={{ margin: 0, color: 'var(--adm-muted)', fontWeight: 600 }}>
+            Loading Owner Dashboard...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  // Dedicated Login Screen
-  if (!unlocked) {
+  // Single Simple Login Screen (Supabase Email + Password)
+  if (!session) {
     return (
       <div className="adm-login-page">
         <div className="adm-login-card">
@@ -531,50 +420,59 @@ export default function OwnerApp() {
             <img src="/logo-de.jpg" alt="" />
             <div>
               <h1>Dhairya Enterprises</h1>
-              <p>Private Owner Admin</p>
+              <p>Owner Login</p>
             </div>
           </div>
 
-          <form onSubmit={handleUnlock}>
-            <label htmlFor="admPass">
-              Owner Passcode
+          <form onSubmit={handleSignIn}>
+            <label htmlFor="admEmail">
+              Email
               <input
-                id="admPass"
-                type="password"
-                placeholder={lockSeconds > 0 ? `Locked (${lockSeconds}s)` : 'Enter passcode'}
-                value={passInput}
-                onChange={e => setPassInput(e.target.value)}
-                disabled={lockSeconds > 0 || checking}
-                autoComplete="current-password"
+                id="admEmail"
+                type="email"
+                placeholder="dhairyauniform@gmail.com"
+                value={authEmail}
+                onChange={e => setAuthEmail(e.target.value)}
+                autoComplete="email"
                 required
                 autoFocus
               />
             </label>
-            <button
-              type="submit"
-              className="adm-btn adm-btn-primary"
-              disabled={lockSeconds > 0 || checking}
-            >
-              {lockSeconds > 0 ? `Try again in ${lockSeconds}s` : 'Unlock Dashboard'}
+            <label htmlFor="admPass">
+              Password
+              <input
+                id="admPass"
+                type="password"
+                placeholder="Enter password"
+                value={authPassword}
+                onChange={e => setAuthPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <button type="submit" className="adm-btn adm-btn-primary" disabled={signingIn}>
+              {signingIn ? 'Signing in...' : 'Sign In'}
             </button>
             <p className="adm-login-err" role="status">
-              {lockSeconds > 0 ? `Too many attempts. Locked for ${lockSeconds}s.` : loginMsg}
+              {loginError}
             </p>
           </form>
 
           <p className="adm-login-note">
-            SHA-256 protected &middot; 5-attempt lockout &middot; Auto-locks after 10 min idle
+            One-time login &middot; Stays signed in automatically
           </p>
         </div>
       </div>
     );
   }
 
+  const fixedCount = products.filter(p => p.price > 0).length;
+  const outCount = products.filter(p => !p.inStock).length;
   const pageTitleMap = {
     products: ['Products', 'Manage catalogue items, stock visibility, and pricing'],
-    add: [formState.id ? 'Edit Product' : 'Add Product', 'Upload photos and publish directly to the storefront'],
-    leads: ['Orders & Leads', supabaseSession ? 'Live orders & enquiries from all customers' : 'Local browser enquiries log'],
-    settings: ['Settings & Exports', 'Store contact details, passcode, Excel CSV & JSON backup']
+    add: [formState.id ? 'Edit Product' : 'Add Product', 'Upload photos and publish live to the storefront'],
+    leads: ['Orders & Leads', 'Live orders & enquiries from all customers'],
+    settings: ['Settings & Excel', 'Store contact details, Excel CSV & JSON backup']
   };
   const [title, subtitle] = pageTitleMap[activeTab];
 
@@ -614,7 +512,7 @@ export default function OwnerApp() {
             onClick={() => setActiveTab('leads')}
           >
             <span>Orders &amp; Leads</span>
-            <span className="adm-nav-badge">{activeLeads.length}</span>
+            <span className="adm-nav-badge">{remoteLeads.length}</span>
           </button>
           <button
             type="button"
@@ -632,15 +530,8 @@ export default function OwnerApp() {
           <a className="adm-store-link" href="/" target="_blank" rel="noopener">
             View Storefront &#8599;
           </a>
-          <button
-            type="button"
-            className="adm-lock-btn"
-            onClick={() => {
-              setUnlocked(false);
-              setLoginMsg('Panel locked.');
-            }}
-          >
-            Lock Panel
+          <button type="button" className="adm-lock-btn" onClick={handleSignOut}>
+            Sign Out
           </button>
         </div>
       </aside>
@@ -651,18 +542,11 @@ export default function OwnerApp() {
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
-          <span className={`adm-cloud-pill${supabaseSession ? ' connected' : ''}`}>
-            {supabaseSession
-              ? `Cloud Connected: ${supabaseSession.user?.email || 'Owner'}`
-              : checkingSession
-                ? 'Checking Cloud...'
-                : supabaseEnabled
-                  ? 'Cloud Not Signed In'
-                  : 'Local Mode'}
+          <span className="adm-cloud-pill connected">
+            Live: {session.user?.email || 'Owner'}
           </span>
         </div>
 
-        {/* KPI Row */}
         <div className="adm-stats">
           <div className="adm-stat">
             <span>Total Products</span>
@@ -678,47 +562,9 @@ export default function OwnerApp() {
           </div>
           <div className="adm-stat">
             <span>Orders &amp; Leads</span>
-            <strong>{activeLeads.length}</strong>
+            <strong>{remoteLeads.length}</strong>
           </div>
         </div>
-
-        {/* Supabase Cloud Login Bar */}
-        {supabaseEnabled && !checkingSession && (
-          <div className="adm-auth-bar">
-            {supabaseSession ? (
-              <>
-                <span style={{ fontSize: '13px', fontWeight: 600 }}>
-                  Live Supabase sync active — changes publish to every customer immediately.
-                </span>
-                <button type="button" className="adm-btn adm-btn-outline adm-btn-sm" onClick={handleCloudSignOut}>
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <form onSubmit={handleCloudSignIn} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', width: '100%' }}>
-                <strong style={{ fontSize: '12.5px' }}>Cloud Sync Sign In:</strong>
-                <input
-                  type="email"
-                  placeholder="Owner email"
-                  value={authEmail}
-                  onChange={e => setAuthEmail(e.target.value)}
-                  required
-                />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={authPassword}
-                  onChange={e => setAuthPassword(e.target.value)}
-                  required
-                />
-                <button type="submit" className="adm-btn adm-btn-primary adm-btn-sm">
-                  Connect Cloud
-                </button>
-                {authMsg && <span style={{ fontSize: '12px', color: 'var(--adm-red)' }}>{authMsg}</span>}
-              </form>
-            )}
-          </div>
-        )}
 
         {/* Products Tab */}
         {activeTab === 'products' && (
@@ -843,9 +689,7 @@ export default function OwnerApp() {
                     }}
                   >
                     {categoryOptions.map(cat => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
+                      <option key={cat} value={cat}>{cat}</option>
                     ))}
                     <option value="__custom__">+ Custom category...</option>
                   </select>
@@ -915,7 +759,7 @@ export default function OwnerApp() {
 
               <div className="adm-form-grid">
                 <label>
-                  Main Product Photo {supabaseSession ? '(Cloud WebP)' : '(Local)'}
+                  Main Product Photo (Auto WebP)
                   <input key={fileKey} type="file" accept="image/*" onChange={handleFileChange} />
                 </label>
                 {formState.customImg && (
@@ -1017,7 +861,7 @@ export default function OwnerApp() {
 
               <div className="adm-actions">
                 <button type="submit" className="adm-btn adm-btn-primary">
-                  {formState.id ? 'Update Product' : 'Save Product'}
+                  {formState.id ? 'Update Product' : 'Publish Live'}
                 </button>
                 <button type="button" className="adm-btn adm-btn-outline" onClick={resetForm}>
                   Clear
@@ -1037,47 +881,32 @@ export default function OwnerApp() {
                   type="button"
                   className="adm-btn adm-btn-outline adm-btn-sm"
                   onClick={() => {
-                    exportLeadsCSV(activeLeads);
+                    exportLeadsCSV(remoteLeads);
                     showToast('Orders exported for Excel');
                   }}
                 >
                   Export Excel CSV
                 </button>
-                {supabaseSession ? (
-                  <button
-                    type="button"
-                    className="adm-btn adm-btn-primary adm-btn-sm"
-                    onClick={loadCloudLeads}
-                    disabled={loadingLeads}
-                  >
-                    {loadingLeads ? 'Refreshing...' : 'Refresh'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="adm-btn adm-btn-danger adm-btn-sm"
-                    onClick={() => {
-                      setLeads([]);
-                      showToast('Local log cleared');
-                    }}
-                  >
-                    Clear Log
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-primary adm-btn-sm"
+                  onClick={loadCloudLeads}
+                  disabled={loadingLeads}
+                >
+                  {loadingLeads ? 'Refreshing...' : 'Refresh'}
+                </button>
               </div>
             </div>
 
-            {activeLeads.length === 0 ? (
-              <div className="adm-empty">
-                {supabaseSession ? 'No cloud orders yet.' : 'No orders logged in this browser yet.'}
-              </div>
+            {remoteLeads.length === 0 ? (
+              <div className="adm-empty">No orders or enquiries yet.</div>
             ) : (
               <div className="adm-leads">
-                {activeLeads.map(lead => (
+                {remoteLeads.map(lead => (
                   <div className="adm-lead-card" key={lead.id}>
                     <div className="adm-lead-head">
-                      <strong>{lead.type}</strong>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                      <strong>#{lead.id} &middot; {lead.type}</strong>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span>{lead.time}</span>
                         <button
                           type="button"
@@ -1086,27 +915,25 @@ export default function OwnerApp() {
                         >
                           Print Bill / Quote
                         </button>
-                        {lead.remote && (
-                          <select
-                            aria-label="Order status"
-                            value={lead.status || 'New'}
-                            onChange={async e => {
-                              const next = e.target.value;
-                              const res = await updateLeadStatusSupabase(lead.id, next);
-                              if (res.ok) {
-                                setRemoteLeads(prev =>
-                                  prev.map(l => (l.id === lead.id ? { ...l, status: next } : l))
-                                );
-                                showToast(`Marked as ${next}`);
-                              }
-                            }}
-                          >
-                            <option value="New">New</option>
-                            <option value="Confirmed">Confirmed</option>
-                            <option value="Dispatched">Dispatched</option>
-                            <option value="Closed">Closed</option>
-                          </select>
-                        )}
+                        <select
+                          aria-label="Order status"
+                          value={lead.status || 'New'}
+                          onChange={async e => {
+                            const next = e.target.value;
+                            const res = await updateLeadStatusSupabase(lead.id, next);
+                            if (res.ok) {
+                              setRemoteLeads(prev =>
+                                prev.map(l => (l.id === lead.id ? { ...l, status: next } : l))
+                              );
+                              showToast(`Marked as ${next}`);
+                            }
+                          }}
+                        >
+                          <option value="New">New</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Dispatched">Dispatched</option>
+                          <option value="Closed">Closed</option>
+                        </select>
                       </span>
                     </div>
                     <pre>{lead.text}</pre>
@@ -1121,7 +948,7 @@ export default function OwnerApp() {
         {activeTab === 'settings' && (
           <section className="adm-card">
             <div className="adm-card-head">
-              <h2>Store Settings &amp; Backups</h2>
+              <h2>Store Settings &amp; Excel Exports</h2>
             </div>
             <form className="adm-form" onSubmit={handleSaveSettings}>
               <div className="adm-form-grid">
@@ -1137,18 +964,6 @@ export default function OwnerApp() {
               <label>
                 Store Address
                 <input type="text" required value={stAddress} onChange={e => setStAddress(e.target.value)} />
-              </label>
-              <label>
-                New Owner Passcode (min 6 chars, leave blank to keep current)
-                <input
-                  type="password"
-                  minLength={6}
-                  maxLength={32}
-                  autoComplete="new-password"
-                  placeholder="Enter new passcode"
-                  value={stNewPass}
-                  onChange={e => setStNewPass(e.target.value)}
-                />
               </label>
               <div className="adm-actions">
                 <button type="submit" className="adm-btn adm-btn-primary">
@@ -1168,7 +983,7 @@ export default function OwnerApp() {
                   type="button"
                   className="adm-btn adm-btn-outline"
                   onClick={() => {
-                    exportLeadsCSV(activeLeads);
+                    exportLeadsCSV(remoteLeads);
                     showToast('Orders exported for Excel');
                   }}
                 >
@@ -1181,17 +996,6 @@ export default function OwnerApp() {
                   Import JSON
                   <input type="file" accept="application/json" hidden onChange={handleImportJSON} />
                 </label>
-                <button
-                  type="button"
-                  className="adm-btn adm-btn-danger"
-                  onClick={() => {
-                    setProducts(JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)));
-                    setSettings({ ...DEFAULT_SETTINGS });
-                    showToast('Reset to defaults');
-                  }}
-                >
-                  Reset Defaults
-                </button>
               </div>
             </form>
           </section>
